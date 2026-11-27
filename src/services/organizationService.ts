@@ -6,10 +6,22 @@ import { sendInvitationEmail } from "./mailService";
 import { getRoleLabel } from "../utils/enumValidation";
 import { formatDate } from "../utils";
 import establishmentsService from "./establishmentsService";
+import { AppError } from "../utils/AppError";
 
 class OrganizationService {
     async createOrganization(data: CreateOrganizationInput) {
         const result = await prisma.$transaction(async (prisma) => {
+            //Valida que el usuario no sea OWNER de una organizacion ya
+            const userHasOrg = await prisma.organizacionUsuario.findFirst({
+                where: {
+                    idUsuario: data.userId,
+                    rol: RolOrganizacion.ORG_OWNER
+                }
+            })
+
+            if (userHasOrg) {
+                throw new AppError("Este usuario ya cuenta con una organización creada", 409)
+            }
             const org = await prisma.organizacion.create({
                 data: {
                     nombre: data.nombre
