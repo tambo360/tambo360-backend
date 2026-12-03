@@ -26,9 +26,9 @@ router.get("/costos", requireRoles({ est: [RolEstablecimiento.ADMIN, RolEstablec
 
 router.get("/mes-actual", DashboardController.mesActual)
 router.get("/grafico", DashboardController.grafico)
-router.get("/litros-libres", DashboardController.litrosLibres);
+//router.get("/litros-libres", DashboardController.litrosLibres); AGREGADO EN MES-ACTUAL
 router.get("/costos-generales", DashboardController.graficoCostosGenerales);
-router.get("/precio-mercado", DashboardController.precioMercado);
+//router.get("/precio-mercado", DashboardController.precioMercado); AGREGADO EN MES-ACTUAL
 
 
 export default router;

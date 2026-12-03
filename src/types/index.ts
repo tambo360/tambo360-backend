@@ -1,4 +1,4 @@
-import { Categoria, TipoCosto, Merma, RolEstablecimiento, RolOrganizacion, TipoMerma, Unidad, Moneda } from "@prisma/client";
+import { Categoria, TipoCosto, Merma, RolEstablecimiento, RolOrganizacion, TipoMerma, Unidad, Moneda, TipoCostoGeneral } from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
 
 declare module 'express' {
@@ -75,6 +75,15 @@ export type InfoMes = {
     monto: Decimal;
     observaciones: string | null;
   }[];
+}[]
+export type costoGeneralActual = {
+    monto: Decimal;
+    tipoCosto: TipoCostoGeneral;
+    idEstablecimiento: string;
+    idCostoGeneral: string;
+    descripcion: string | null;
+    fecha: Date;
+    creadoEn: Date;
 }[]
 
 type CategorySummary = { cantidad: number; costos: number; mermas: number; };

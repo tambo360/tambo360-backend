@@ -1,13 +1,43 @@
 import { prisma } from "../lib/prisma";
-import { InfoMes, Metrica, SummaryResult } from "../types";
+import { costoGeneralActual, InfoMes, Metrica, SummaryResult } from "../types";
 import { meses } from "../utils/data";
 
 import { Categoria, Unidad, CostosDirecto, Merma } from "@prisma/client";
 import { calcularLitrosLibres } from "../utils/litrosLibres";
 import { AppError } from "../utils/AppError";
+import { PrecioMercadoService } from "./precioMercadoService";
 
 
 export class DashboardService {
+    // Función para armar resumen
+    static buildSummary(result: InfoMes, costoGeneral: costoGeneralActual) {
+        const summary = result.reduce<SummaryResult>((acc, lote) => {
+            const category = lote.producto.categoria
+            if (!acc[category]) {
+                acc[category] = { cantidad: 0, costos: 0, mermas: 0 }
+            }
+            acc[category].cantidad += Number(lote.cantidad)
+            acc[category].costos += lote.costosDirectos.reduce((sum: number, costo: CostosDirecto) => sum + Number(costo.monto), 0)
+            acc[category].mermas += lote.mermas.reduce((sum: number, merma: Merma) => sum + Number(merma.cantidad), 0)
+            return acc
+        }, {})
+
+
+        const totalMermas = Object.values(summary).reduce((sum, cat: any) => sum + cat.mermas, 0)
+        let totalCostos = Object.values(summary).reduce((sum, cat: any) => sum + cat.costos, 0)
+        totalCostos += costoGeneral.reduce((sum, costo) => sum + Number(costo.monto), 0)
+
+        return {
+            litros: summary.leches?.cantidad || 0,
+            mermas: totalMermas,
+            costos: totalCostos
+        }
+    }
+    // Función para calcular variación porcentual
+    static variacion(actual: number, anterior: number): number | null {
+        if (anterior === 0) return null // no hay mes previo
+        return ((actual - anterior) / anterior) * 100
+    }
 
     static async costosPorCategoria(idEstablecimiento: string) {
 
@@ -67,7 +97,7 @@ export class DashboardService {
         const fechaFinMesAnterior = new Date(anioAnterior, mesAnteriorNormalizado, 0, 23, 59, 59, 999)
 
         // Consultas en paralelo
-        const [resultActual, resultPrev] = await Promise.all([
+        const [resultActual, costoGeneralActual, resultPrev, costoGeneralPrev, litrosLibres, precioMercado] = await Promise.all([
             prisma.loteProduccion.findMany({
                 where: {
                     idEstablecimiento,
@@ -75,58 +105,57 @@ export class DashboardService {
                 },
                 include: { mermas: true, costosDirectos: true, producto: true }
             }),
+            prisma.costoGeneral.findMany({
+                where: {
+                    idEstablecimiento,
+                    fecha: { gte: fechaInicio, lte: fechaFin }
+                }
+            }),
             prisma.loteProduccion.findMany({
                 where: {
                     idEstablecimiento,
                     fechaProduccion: { gte: fechaInicioMesAnterior, lte: fechaFinMesAnterior }
                 },
                 include: { mermas: true, costosDirectos: true, producto: true }
-            })
+            }),
+            prisma.costoGeneral.findMany({
+                where: {
+                    idEstablecimiento,
+                    fecha: { gte: fechaInicioMesAnterior, lte: fechaFinMesAnterior }
+                }
+            }),
+            this.obtenerLitrosLibres(idEstablecimiento),
+            PrecioMercadoService.obtenerPrecioMercado()
         ])
 
 
-        // Función para armar resumen
-        const buildSummary = (result: InfoMes) => {
-            const summary = result.reduce<SummaryResult>((acc, lote) => {
-                const category = lote.producto.categoria
-                if (!acc[category]) {
-                    acc[category] = { cantidad: 0, costos: 0, mermas: 0 }
-                }
-                acc[category].cantidad += Number(lote.cantidad)
-                acc[category].costos += lote.costosDirectos.reduce((sum: number, costo: CostosDirecto) => sum + Number(costo.monto), 0)
-                acc[category].mermas += lote.mermas.reduce((sum: number, merma: Merma) => sum + Number(merma.cantidad), 0)
-                return acc
-            }, {})
+        const actual = this.buildSummary(resultActual, costoGeneralActual)
+        const prev = this.buildSummary(resultPrev, costoGeneralPrev)
 
 
-            const totalMermas = Object.values(summary).reduce((sum, cat: any) => sum + cat.mermas, 0)
-            const totalCostos = Object.values(summary).reduce((sum, cat: any) => sum + cat.costos, 0)
-
-            return {
-                leches: summary.leches?.cantidad || 0,
-                quesos: summary.quesos?.cantidad || 0,
-                mermas: totalMermas,
-                costos: totalCostos
-            }
-        }
-
-        const actual = buildSummary(resultActual)
-        const prev = buildSummary(resultPrev)
-
-        // Función para calcular variación porcentual
-        const variacion = (actual: number, anterior: number): number | null => {
-            if (anterior === 0) return null // no hay mes previo
-            return ((actual - anterior) / anterior) * 100
-        }
 
         const variaciones = {
-            leches: variacion(actual.leches, prev.leches),
-            quesos: variacion(actual.quesos, prev.quesos),
-            mermas: variacion(actual.mermas, prev.mermas),
-            costos: variacion(actual.costos, prev.costos)
+            litros: this.variacion(actual.litros, prev.litros),
+            mermas: this.variacion(actual.mermas, prev.mermas),
+            costos: this.variacion(actual.costos, prev.costos)
         }
 
-        return { actual, variaciones, mesPrevio: meses[mesAnterior - 1] }
+        return {
+            actual: {
+                ...actual,
+                litrosLibres: litrosLibres.litrosLibres,
+                precioMercado: {
+                    precio: precioMercado.precioLitro,
+                    mes: precioMercado.mes,
+                    anio: precioMercado.anio,
+                }
+            },
+            variaciones: {
+                ...variaciones,
+                precioMercado: precioMercado.variacion
+            },
+            mesPrevio: meses[mesAnterior - 1]
+        }
     }
 
     // =====================================================
@@ -302,184 +331,184 @@ export class DashboardService {
     }
 
 
-static async obtenerGraficoCostosGenerales(
-    idEstablecimiento: string,
-    periodo: string = "6meses"
-) {
-    if (!idEstablecimiento || !idEstablecimiento.trim()) {
-        throw new AppError("El establecimiento es obligatorio", 400);
-    }
-
-    const periodosValidos = ["7dias", "1mes", "6meses"];
-
-    if (!periodosValidos.includes(periodo)) {
-        throw new AppError(
-            "El período debe ser 7dias, 1mes o 6meses",
-            400
-        );
-    }
-
-    const hoy = new Date();
-    const anioActual = hoy.getFullYear();
-    const mesActual = hoy.getMonth();
-
-    let fechaInicio: Date;
-    let fechaFin: Date;
-
-    if (periodo === "7dias") {
-        // Hoy y los seis días anteriores.
-        fechaInicio = new Date(anioActual, mesActual, hoy.getDate() - 6);
-        fechaInicio.setHours(0, 0, 0, 0);
-
-        fechaFin = new Date(hoy);
-        fechaFin.setHours(23, 59, 59, 999);
-    } else if (periodo === "1mes") {
-        // Mes calendario actual completo, hasta el momento de la consulta.
-        fechaInicio = new Date(anioActual, mesActual, 1);
-        fechaFin = new Date(hoy);
-        fechaFin.setHours(23, 59, 59, 999);
-    } else {
-        // Seis meses calendario anteriores, excluyendo el mes actual.
-        fechaInicio = new Date(anioActual, mesActual - 6, 1);
-        fechaFin = new Date(anioActual, mesActual, 0, 23, 59, 59, 999);
-    }
-
-    const costos = await prisma.costoGeneral.findMany({
-        where: {
-            idEstablecimiento,
-            fecha: {
-                gte: fechaInicio,
-                lte: fechaFin
-            }
-        },
-        select: {
-            fecha: true,
-            tipoCosto: true,
-            monto: true
-        },
-        orderBy: {
-            fecha: "asc"
-        }
-    });
-
-    // Preparar todos los períodos, incluso si no tienen costos.
-    
-    const periodos: {
-        clave: string;
-        etiqueta: string;
-        anio: number;
-    }[] = [];
-
-    if (periodo === "7dias") {
-        for (let i = 6; i >= 0; i--) {
-            const fecha = new Date(hoy);
-            fecha.setDate(hoy.getDate() - i);
-
-            const clave = [
-                fecha.getFullYear(),
-                String(fecha.getMonth() + 1).padStart(2, "0"),
-                String(fecha.getDate()).padStart(2, "0")
-            ].join("-");
-
-            periodos.push({
-                clave,
-                etiqueta: fecha.toLocaleDateString("es-AR", {
-                    day: "2-digit",
-                    month: "2-digit"
-                }),
-                anio: fecha.getFullYear()
-            });
-        }
-    } else {
-        const cantidadMeses = periodo === "1mes" ? 1 : 6;
-
-        for (let i = cantidadMeses; i >= 1; i--) {
-            // 1mes incluye el mes actual; 6meses excluye el actual.
-            const desplazamiento = periodo === "1mes" ? 0 : -i;
-            const fecha = new Date(
-                anioActual,
-                mesActual + desplazamiento,
-                1
-            );
-
-            const clave = `${fecha.getFullYear()}-${String(
-                fecha.getMonth() + 1
-            ).padStart(2, "0")}`;
-
-            periodos.push({
-                clave,
-                etiqueta: fecha.toLocaleDateString("es-AR", {
-                    month: "long"
-                }),
-                anio: fecha.getFullYear()
-            });
-        }
-    }
-
-    const categorias = [...new Set(
-        costos.map(costo => costo.tipoCosto)
-    )].sort();
-
-    const datosPorPeriodo = new Map<
-        string,
-        Record<string, string | number>
-    >();
-
-    for (const item of periodos) {
-        const fila: Record<string, string | number> = {
-            periodo: item.etiqueta,
-            clave: item.clave,
-            anio: item.anio,
-            total: 0
-        };
-
-        for (const categoria of categorias) {
-            fila[categoria] = 0;
+    static async obtenerGraficoCostosGenerales(
+        idEstablecimiento: string,
+        periodo: string = "6meses"
+    ) {
+        if (!idEstablecimiento || !idEstablecimiento.trim()) {
+            throw new AppError("El establecimiento es obligatorio", 400);
         }
 
-        datosPorPeriodo.set(item.clave, fila);
-    }
+        const periodosValidos = ["7dias", "1mes", "6meses"];
 
-    for (const costo of costos) {
-        const fecha = new Date(costo.fecha);
-
-        const clave = periodo === "7dias"
-            ? [
-                fecha.getFullYear(),
-                String(fecha.getMonth() + 1).padStart(2, "0"),
-                String(fecha.getDate()).padStart(2, "0")
-            ].join("-")
-            : `${fecha.getFullYear()}-${String(
-                fecha.getMonth() + 1
-            ).padStart(2, "0")}`;
-
-        const fila = datosPorPeriodo.get(clave);
-
-        if (!fila) continue;
-
-        const monto = Number(costo.monto);
-
-        if (!Number.isFinite(monto)) {
+        if (!periodosValidos.includes(periodo)) {
             throw new AppError(
-                "Se encontró un monto de costo general inválido",
-                500
+                "El período debe ser 7dias, 1mes o 6meses",
+                400
             );
         }
 
-        fila[costo.tipoCosto] =
-            Number(fila[costo.tipoCosto] ?? 0) + monto;
+        const hoy = new Date();
+        const anioActual = hoy.getFullYear();
+        const mesActual = hoy.getMonth();
 
-        fila.total = Number(fila.total) + monto;
+        let fechaInicio: Date;
+        let fechaFin: Date;
+
+        if (periodo === "7dias") {
+            // Hoy y los seis días anteriores.
+            fechaInicio = new Date(anioActual, mesActual, hoy.getDate() - 6);
+            fechaInicio.setHours(0, 0, 0, 0);
+
+            fechaFin = new Date(hoy);
+            fechaFin.setHours(23, 59, 59, 999);
+        } else if (periodo === "1mes") {
+            // Mes calendario actual completo, hasta el momento de la consulta.
+            fechaInicio = new Date(anioActual, mesActual, 1);
+            fechaFin = new Date(hoy);
+            fechaFin.setHours(23, 59, 59, 999);
+        } else {
+            // Seis meses calendario anteriores, excluyendo el mes actual.
+            fechaInicio = new Date(anioActual, mesActual - 6, 1);
+            fechaFin = new Date(anioActual, mesActual, 0, 23, 59, 59, 999);
+        }
+
+        const costos = await prisma.costoGeneral.findMany({
+            where: {
+                idEstablecimiento,
+                fecha: {
+                    gte: fechaInicio,
+                    lte: fechaFin
+                }
+            },
+            select: {
+                fecha: true,
+                tipoCosto: true,
+                monto: true
+            },
+            orderBy: {
+                fecha: "asc"
+            }
+        });
+
+        // Preparar todos los períodos, incluso si no tienen costos.
+
+        const periodos: {
+            clave: string;
+            etiqueta: string;
+            anio: number;
+        }[] = [];
+
+        if (periodo === "7dias") {
+            for (let i = 6; i >= 0; i--) {
+                const fecha = new Date(hoy);
+                fecha.setDate(hoy.getDate() - i);
+
+                const clave = [
+                    fecha.getFullYear(),
+                    String(fecha.getMonth() + 1).padStart(2, "0"),
+                    String(fecha.getDate()).padStart(2, "0")
+                ].join("-");
+
+                periodos.push({
+                    clave,
+                    etiqueta: fecha.toLocaleDateString("es-AR", {
+                        day: "2-digit",
+                        month: "2-digit"
+                    }),
+                    anio: fecha.getFullYear()
+                });
+            }
+        } else {
+            const cantidadMeses = periodo === "1mes" ? 1 : 6;
+
+            for (let i = cantidadMeses; i >= 1; i--) {
+                // 1mes incluye el mes actual; 6meses excluye el actual.
+                const desplazamiento = periodo === "1mes" ? 0 : -i;
+                const fecha = new Date(
+                    anioActual,
+                    mesActual + desplazamiento,
+                    1
+                );
+
+                const clave = `${fecha.getFullYear()}-${String(
+                    fecha.getMonth() + 1
+                ).padStart(2, "0")}`;
+
+                periodos.push({
+                    clave,
+                    etiqueta: fecha.toLocaleDateString("es-AR", {
+                        month: "long"
+                    }),
+                    anio: fecha.getFullYear()
+                });
+            }
+        }
+
+        const categorias = [...new Set(
+            costos.map(costo => costo.tipoCosto)
+        )].sort();
+
+        const datosPorPeriodo = new Map<
+            string,
+            Record<string, string | number>
+        >();
+
+        for (const item of periodos) {
+            const fila: Record<string, string | number> = {
+                periodo: item.etiqueta,
+                clave: item.clave,
+                anio: item.anio,
+                total: 0
+            };
+
+            for (const categoria of categorias) {
+                fila[categoria] = 0;
+            }
+
+            datosPorPeriodo.set(item.clave, fila);
+        }
+
+        for (const costo of costos) {
+            const fecha = new Date(costo.fecha);
+
+            const clave = periodo === "7dias"
+                ? [
+                    fecha.getFullYear(),
+                    String(fecha.getMonth() + 1).padStart(2, "0"),
+                    String(fecha.getDate()).padStart(2, "0")
+                ].join("-")
+                : `${fecha.getFullYear()}-${String(
+                    fecha.getMonth() + 1
+                ).padStart(2, "0")}`;
+
+            const fila = datosPorPeriodo.get(clave);
+
+            if (!fila) continue;
+
+            const monto = Number(costo.monto);
+
+            if (!Number.isFinite(monto)) {
+                throw new AppError(
+                    "Se encontró un monto de costo general inválido",
+                    500
+                );
+            }
+
+            fila[costo.tipoCosto] =
+                Number(fila[costo.tipoCosto] ?? 0) + monto;
+
+            fila.total = Number(fila.total) + monto;
+        }
+
+        return {
+            periodo,
+            fechaInicio,
+            fechaFin,
+            categorias,
+            datos: [...datosPorPeriodo.values()]
+        };
     }
-
-    return {
-        periodo,
-        fechaInicio,
-        fechaFin,
-        categorias,
-        datos: [...datosPorPeriodo.values()]
-    };
-}
 
 
 }
