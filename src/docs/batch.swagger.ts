@@ -2,7 +2,7 @@
  * @swagger
  * tags:
  *   - name: Lotes
- *     description: Gestión de lotes de producción
+ *     description: Gestión de lotes de producción. Todas las rutas requieren los headers x-organizacion-id y x-establecimiento-id y tienen límite de solicitudes (429 si se supera).
  */
 
 /**
@@ -12,7 +12,20 @@
  *     summary: Crear un nuevo lote de producción
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     requestBody:
  *       required: true
  *       content:
@@ -32,7 +45,8 @@
  *                     example: "550e8400-e29b-41d4-a716-446655440000"
  *                   tempTanque:
  *                     type: number
- *                     exclusiveMinimum: 0
+ *                     minimum: 0
+ *                     exclusiveMinimum: true
  *                     description: Obligatoria únicamente cuando destino es TANQUE_FRIO.
  *                     example: 4.5
  *                   destino:
@@ -79,7 +93,8 @@
  *                     example: "550e8400-e29b-41d4-a716-446655440010"
  *                   tempTanque:
  *                     type: number
- *                     exclusiveMinimum: 0
+ *                     minimum: 0
+ *                     exclusiveMinimum: true
  *                     description: Obligatoria únicamente cuando destino es TANQUE_FRIO.
  *                     example: 3.2
  *                   destino:
@@ -166,7 +181,8 @@
  *                           idProduccionRodeo: { type: string, format: uuid }
  *                           idRodeo: { type: string, format: uuid }
  *                           idLote: { type: string, format: uuid }
- *                           raza:
+ *                           idRaza: { type: string, format: uuid }
+ *                           razaNombre:
  *                             type: string
  *                             enum: [HOLANDO_ARGENTINO, JERSEY, PARDO_SUIZO, GIR_LECHERO, HOLANDO_JERSEY_CRUZA, AYRSHIRE, NORMANDO, BROWN_SWISS, MONTBELIARDE, SIMMENTAL_LECHERO, OTRAS]
  *                           cantVacas: { type: integer, minimum: 1 }
@@ -179,7 +195,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 400 }
  *                 message: { type: string, example: "El tipo de seguimiento enviado no coincide con la configuración del establecimiento" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -189,7 +205,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 401 }
  *                 message: { type: string, example: "Usuario no autenticado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       404:
  *         description: Producto o rodeo no encontrado
  *         content:
@@ -199,7 +215,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 404 }
  *                 message: { type: string, example: "Producto no encontrado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  */
 
 /**
@@ -207,10 +223,23 @@
  * /establecimiento/info/opciones-seguimiento:
  *   get:
  *     summary: Obtener opciones de seguimiento para crear lotes según la configuración del establecimiento
- *     description: Devuelve las opciones disponibles para crear lotes según el tipo de seguimiento configurado. Para RODEO y RODEO_UNICO devuelve rodeos filtrados; para INDIVIDUAL devuelve animales activos.
+ *     description: Devuelve las opciones disponibles para crear lotes según el tipo de seguimiento configurado. Para RODEO y RODEO_UNICO devuelve los rodeos que producen (alta, baja o único de ordeñe, sin los de secas); para INDIVIDUAL devuelve los animales activos en ordeñe y sanos.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
  *       200:
  *         description: Opciones de seguimiento obtenidas correctamente
@@ -236,19 +265,20 @@
  *                             type: object
  *                             properties:
  *                               idRodeo: { type: string, format: uuid }
- *                               label: { type: string, description: Etiqueta legible del tipo de rodeo }
- *                               value: { type: string, description: Valor identificador del tipo de rodeo }
- *                               costoRacion: { type: number }
- *                               cantVacas: { type: integer }
+ *                               label: { type: string, description: Etiqueta legible del tipo de rodeo, example: Rodeo Alta Producción }
+ *                               value: { type: string, description: Valor identificador del tipo de rodeo, example: ALTA_PRODUCCION }
+ *                               costoRacion: { type: string, description: Decimal como texto, example: "5000" }
+ *                               cantVacas: { type: integer, example: 120 }
  *                               razas:
  *                                 type: array
  *                                 description: Razas configuradas para el rodeo.
  *                                 items:
  *                                   type: object
  *                                   properties:
- *                                     nombre: { type: string, description: Etiqueta legible de la raza }
- *                                     value: { type: string, description: Valor identificador de la raza }
- *                                     cantVacas: { type: integer }
+ *                                     idRaza: { type: string, format: uuid }
+ *                                     nombre: { type: string, description: Etiqueta legible de la raza, example: Holando Argentino }
+ *                                     value: { type: string, description: Valor identificador de la raza, example: HOLANDO_ARGENTINO }
+ *                                     cantVacas: { type: integer, example: 80 }
  *                     - type: object
  *                       required: [tipoSeguimiento, animales]
  *                       properties:
@@ -267,6 +297,9 @@
  *                               categoria: { type: string }
  *                               estado: { type: string }
  *                               fechaNacimiento: { type: string, format: date-time, nullable: true }
+ *                               raza: { type: string, description: Nombre legible de la raza, example: Holando Argentino }
+ *                               value: { type: string, example: HOLANDO_ARGENTINO }
+ *                 success: { type: boolean, example: true }
  *       400:
  *         description: No se pudo determinar el establecimiento
  *         content:
@@ -276,7 +309,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 400 }
  *                 message: { type: string, example: "No se pudo determinar el establecimiento" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -286,7 +319,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 401 }
  *                 message: { type: string, example: "Usuario no autenticado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       404:
  *         description: Establecimiento no encontrado
  */
@@ -298,8 +331,20 @@
  *     summary: Listar todos los lotes del usuario
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: query
  *         name: page
  *         schema:
@@ -433,7 +478,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 400 }
  *                 message: { type: string, example: "El usuario no tiene un establecimiento registrado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -443,7 +488,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 401 }
  *                 message: { type: string, example: "Usuario no autenticado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  */
 
 /**
@@ -453,8 +498,20 @@
  *     summary: Obtener un lote por ID
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: path
  *         name: idLote
  *         required: true
@@ -481,10 +538,11 @@
  *                         idLote: { type: string, format: uuid }
  *                         numeroLote: { type: integer }
  *                         fechaProduccion: { type: string, format: date-time }
- *                         cantidad: { type: number }
- *                         unidad: { type: string }
+ *                         cantidad: { type: string, description: Decimal como texto, example: "3029.9" }
+ *                         unidad: { type: string, example: litros }
+ *                         cantBajadas: { type: integer, example: 2 }
  *                         estado: { type: boolean }
- *                         tempTanque: { type: number }
+ *                         tempTanque: { type: string, nullable: true, example: "4.5" }
  *                         destino: { type: string }
  *                         idProducto: { type: string, format: uuid }
  *                         idEstablecimiento: { type: string, format: uuid }
@@ -495,14 +553,14 @@
  *                             idProducto: { type: string, format: uuid }
  *                             nombre: { type: string }
  *                             categoria: { type: string }
- *                         idRodeo: { type: string, format: uuid }
+ *                         rodeoIdRodeo: { type: string, format: uuid, nullable: true }
  *                         cantAnimales: { type: integer }
  *                         rodeo:
  *                           type: object
  *                           properties:
  *                             idRodeo: { type: string, format: uuid }
  *                             tipoRodeo: { type: string }
- *                             costoRacion: { type: number }
+ *                             costoRacion: { type: string, example: "5000" }
  *                             cantVacas: { type: integer }
  *                         establecimiento:
  *                           type: object
@@ -518,7 +576,7 @@
  *                             properties:
  *                               idMerma: { type: string, format: uuid }
  *                               tipo: { type: string }
- *                               cantidad: { type: number }
+ *                               cantidad: { type: string, example: "301.9" }
  *                               fechaCreacion: { type: string, format: date-time }
  *                         costosDirectos:
  *                           type: array
@@ -526,8 +584,9 @@
  *                             type: object
  *                             properties:
  *                               idCostoDirecto: { type: string, format: uuid }
- *                               concepto: { type: string }
- *                               monto: { type: number }
+ *                               tipoCosto: { type: string, example: ALIMENTACION }
+ *                               monto: { type: string, example: "127483" }
+ *                               moneda: { type: string, example: ARS }
  *                               observaciones: { type: string }
  *                               fechaCreacion: { type: string, format: date-time }
  *                         produccionesIndividuales:
@@ -541,6 +600,8 @@
  *                               estado: { type: string }
  *                     alertas:
  *                       type: array
+ *                       nullable: true
+ *                       description: Por ahora siempre viene null (la consulta de alertas está desactivada).
  *                       items:
  *                         type: object
  *                         properties:
@@ -553,7 +614,7 @@
  *                           descripcion: { type: string }
  *                           creadoEn: { type: string, format: date-time }
  *                           visto: { type: boolean }
- *                     alertasError: { type: string, nullable: true }
+ *                     alertasError: { type: string, nullable: true, description: Por ahora siempre viene null. }
  *       400:
  *         description: ID inválido
  *       401:
@@ -571,8 +632,20 @@
  *     summary: Editar un lote existente
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: path
  *         name: idLote
  *         required: true
@@ -610,7 +683,8 @@
  *                     example: "16/05/2026"
  *                   tempTanque:
  *                     type: number
- *                     exclusiveMinimum: 0
+ *                     minimum: 0
+ *                     exclusiveMinimum: true
  *                     description: Obligatoria únicamente cuando destino es TANQUE_FRIO.
  *                     example: 4.5
  *                   destino:
@@ -650,7 +724,8 @@
  *                     example: "16/05/2026"
  *                   tempTanque:
  *                     type: number
- *                     exclusiveMinimum: 0
+ *                     minimum: 0
+ *                     exclusiveMinimum: true
  *                     description: Obligatoria únicamente cuando destino es TANQUE_FRIO.
  *                     example: 3.5
  *                   destino:
@@ -682,7 +757,7 @@
  *                           example: TANQUE
  *                         estado:
  *                           type: string
- *                           enum: [MASTITIS, TRATAMIENTO, PREPARTO, SANO]
+ *                           enum: [MASTITIS, PREPARTO, SANO, PROBLEMA_PODAL, PROBLEMA_UTERINO, ENFERMEDAD_GENERAL, TRATAMIENTO]
  *                           example: SANO
  *     responses:
  *       200:
@@ -723,7 +798,8 @@
  *                           idProduccionRodeo: { type: string, format: uuid }
  *                           idRodeo: { type: string, format: uuid }
  *                           idLote: { type: string, format: uuid }
- *                           raza:
+ *                           idRaza: { type: string, format: uuid }
+ *                           razaNombre:
  *                             type: string
  *                             enum: [HOLANDO_ARGENTINO, JERSEY, PARDO_SUIZO, GIR_LECHERO, HOLANDO_JERSEY_CRUZA, AYRSHIRE, NORMANDO, BROWN_SWISS, MONTBELIARDE, SIMMENTAL_LECHERO, OTRAS]
  *                           cantVacas: { type: integer, minimum: 1 }
@@ -736,7 +812,7 @@
  *               properties:
  *                 statusCode: { type: integer, example: 400 }
  *                 message: { type: string, example: "Datos inválidos" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -746,22 +822,37 @@
  *               properties:
  *                 statusCode: { type: integer, example: 401 }
  *                 message: { type: string, example: "Usuario no autenticado" }
- *                 data: { type: null }
+ *                 data: { type: object, nullable: true, example: null }
  *       403:
  *         description: No tiene permisos
  *       404:
  *         description: Lote no encontrado
+ *       409:
+ *         description: El lote está completo (no se puede editar)
  */
 
 /**
  * @swagger
- * /lote/eliminar/{idLote}:
+ * /lote/{idLote}:
  *   delete:
  *     summary: Eliminar un lote
+ *     description: Solo se pueden eliminar lotes incompletos. Roles permitidos OWNER y ADMIN.
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: path
  *         name: idLote
  *         required: true
@@ -773,13 +864,15 @@
  *       200:
  *         description: Lote eliminado correctamente
  *       400:
- *         description: No se puede eliminar el lote
+ *         description: ID inválido o faltan los headers de organización/establecimiento
  *       401:
  *         description: Usuario no autenticado
  *       403:
- *         description: No tiene permisos
+ *         description: Sin acceso al establecimiento o rol no permitido (EMPLOYEE)
  *       404:
  *         description: Lote no encontrado
+ *       409:
+ *         description: No se pueden eliminar lotes que ya están completados
  */
 
 /**
@@ -793,8 +886,20 @@
  *       dispara la análisis de IA en segundo plano para ese lote.
  *     tags: [Lotes]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: path
  *         name: idLote
  *         required: true
@@ -872,7 +977,7 @@
  *                   type: object
  *                   nullable: true
  *       404:
- *         description: El lote no existe.
+ *         description: El lote no existe o no pertenece al establecimiento.
  *         content:
  *           application/json:
  *             schema:
@@ -886,27 +991,8 @@
  *                   example: false
  *                 message:
  *                   type: string
- *                   example: "El lote no existe"
+ *                   example: "El lote no existe o no pertenece al establecimiento"
  *                 data:
  *                   type: object
  *                   nullable: true
- */
-
-/**
- * @swagger
- * /lote/produccion-hoy:
- *   get:
- *     summary: Listar producción del día
- *     tags: [Lotes]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Producción del día obtenida correctamente
- *       400:
- *         description: Usuario sin establecimiento
- *       401:
- *         description: Usuario no autenticado
- *       404:
- *         description: No hay producción registrada para el día de hoy
  */

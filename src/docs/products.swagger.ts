@@ -9,6 +9,15 @@
  * @swagger
  * /productos:
  *   get:
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     security:
+ *       - cookieAuth: []
  *     summary: Listar todos los productos
  *     tags: [Productos]
  *     responses:
@@ -54,5 +63,6 @@
  *                   type: string
  *                   example: "No hay productos registrados"
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  */

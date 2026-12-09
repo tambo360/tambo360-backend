@@ -26,7 +26,8 @@
  *           type: string
  *           minLength: 8
  *           maxLength: 50
- *           pattern: '^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).+$'
+ *           pattern: '^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&.]).+$'
+ *           description: Al menos una mayúscula, una minúscula, un número y un carácter especial (@$!%*?&.)
  *       example:
  *         nombre: "Juan Perez"
  *         correo: "juan.perez@example.com"
@@ -78,7 +79,8 @@
  *           type: string
  *           minLength: 8
  *           maxLength: 50
- *           pattern: '^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).+$'
+ *           pattern: '^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&.]).+$'
+ *           description: Al menos una mayúscula, una minúscula, un número y un carácter especial (@$!%*?&.)
  *       example:
  *         token: "b28a6254dd3cadca4e7f2c236ee3a412575af5d19fe1e982f5760a072635bc6f"
  *         nuevaContraseña: "!Facu201202"
@@ -126,11 +128,53 @@
  *         data:
  *           type: object
  *           properties:
- *             idUsuario:
+ *             user:
+ *               type: object
+ *               properties:
+ *                 nombre:
+ *                   type: string
+ *                 correo:
+ *                   type: string
+ *                 idUsuario:
+ *                   type: string
+ *                   format: uuid
+ *                 verificado:
+ *                   type: boolean
+ *                 fechaCreacion:
+ *                   type: string
+ *                   format: date-time
+ *                 organizaciones:
+ *                   type: array
+ *                   description: Organizaciones del usuario con sus establecimientos (vacío si no tiene ninguna). De acá salen los IDs para los headers x-organizacion-id y x-establecimiento-id.
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       rol:
+ *                         type: string
+ *                         example: ORG_OWNER
+ *                       organizacion:
+ *                         type: object
+ *                         properties:
+ *                           nombre:
+ *                             type: string
+ *                           idOrganizacion:
+ *                             type: string
+ *                             format: uuid
+ *                           establecimientos:
+ *                             type: array
+ *                             items:
+ *                               type: object
+ *                               properties:
+ *                                 idEstablecimiento:
+ *                                   type: string
+ *                                   format: uuid
+ *                                 nombre:
+ *                                   type: string
+ *                                 cuestionarioCompletado:
+ *                                   type: boolean
+ *             token:
  *               type: string
- *               format: uuid
- *             verificado:
- *               type: boolean
+ *               description: JWT. También se guarda en la cookie token (httpOnly, 1 día)
  *         success:
  *           type: boolean
  *           example: true
@@ -193,11 +237,25 @@
  *             $ref: '#/components/schemas/RegisterRequest'
  *     responses:
  *       201:
- *         description: Usuario creado
+ *         description: Respuesta uniforme. Se devuelve lo mismo aunque el correo ya esté registrado, para no revelar qué correos existen.
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/UsuarioResponse'
+ *               type: object
+ *               properties:
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   example: "Si el correo es válido, te enviamos un mail para continuar con el registro"
+ *                 data:
+ *                   type: object
+ *                   nullable: true
+ *                   example: null
+ *                 success:
+ *                   type: boolean
+ *                   example: true
  *       400:
  *         description: Error de validación (nombre/correo/contraseña obligatorios)
  *         content:
@@ -261,7 +319,7 @@
  *             $ref: '#/components/schemas/EmailRequest'
  *     responses:
  *       200:
- *         description: Correo de verificación reenviado exitosamente
+ *         description: Respuesta uniforme. Se devuelve aunque el correo no exista o ya esté verificado (en esos casos no se manda nada).
  *         content:
  *           application/json:
  *             schema:
@@ -315,6 +373,10 @@
  *               statusCode: 400
  *               message: "Email y contraseña son obligatorios"
  *               success: false
+ *       401:
+ *         description: Correo o contraseña incorrectos
+ *       403:
+ *         description: El email no ha sido verificado
  * 
  * /auth/contrasena-olvidada:
  *   post:

@@ -7,107 +7,26 @@
 
 /**
  * @swagger
- * /establecimiento/:
- *   post:
- *     summary: Crear un establecimiento en la organización actual
- *     description: Crea un establecimiento dentro de la organización indicada por x-organizacion-id. El usuario que realiza la operación queda asociado como OWNER y se crea una configuración inicial.
- *     tags: [Establecimientos]
- *     security:
- *       - bearerAuth: []   # Si usas JWT
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [nombre]
- *             properties:
- *               nombre:
- *                 type: string
- *                 minLength: 2
- *                 maxLength: 100
- *                 description: Nombre del establecimiento, único dentro de la organización
- *                 example: Establecimiento Norte
- *     responses:
- *       201:
- *         description: Establecimiento creado correctamente
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 201
- *                 message:
- *                   type: string
- *                   example: Establecimiento creado correctamente
- *                 data:
- *                   type: object
- *                   properties:
- *                     idEstablecimiento:
- *                       type: string
- *                       format: uuid
- *                       example: "c2b8e8a2-4f92-4f3f-b0c5-1a2b3c4d5e6f"
- *                     nombre:
- *                       type: string
- *                       example: Establecimiento Norte
- *                     localidad:
- *                       type: string
- *                       nullable: true
- *                     provincia:
- *                       type: string
- *                       nullable: true
- *                     fechaCreacion:
- *                       type: string
- *                       format: date-time
- *                     idOrganizacion:
- *                       type: string
- *                       format: uuid
- *                     cuestionarioCompletado:
- *                       type: boolean
- *                       example: false
- *       400:
- *         description: Datos inválidos, acceso a organización no válido o nombre duplicado dentro de la organización
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 400
- *                 message:
- *                   type: string
- *                   example: "Ya existe un establecimiento con ese nombre en la organización"
- *                 data:
- *                   type: null
- *       401:
- *         description: Usuario no autenticado
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 401
- *                 message:
- *                   type: string
- *                   example: "Usuario no autenticado"
- *                 data:
- *                   type: null
- */
-
-/**
- * @swagger
  * /establecimiento/cuestionario:
  *   post:
  *     summary: Registrar cuestionario del establecimiento
  *     description: Registra la configuración del establecimiento y, según el tipo de seguimiento, sincroniza rodeos o animales. El establecimiento se toma del contexto y no se envía en el body.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     requestBody:
  *       required: true
  *       content:
@@ -140,16 +59,18 @@
  *                 example: 25.5
  *               promDEL:
  *                 type: number
- *                 exclusiveMinimum: 0
+ *                 minimum: 0
+ *                 exclusiveMinimum: true
  *                 description: Promedio de días en leche (DEL).
  *                 example: 120
  *               ventaLeche:
  *                 type: string
- *                 enum: [USINA, COOPERTIVA, ELABORACION_PROPIA, VENTA_DIRECTA_MERCADO_LOCAL]
- *                 example: USINA
+ *                 enum: [INDUSTRIA, COOPERATIVA, ELABORACION_PROPIA, VENTA_DIRECTA_MERCADO_LOCAL]
+ *                 example: INDUSTRIA
  *               precioLitro:
  *                 type: number
- *                 exclusiveMinimum: 0
+ *                 minimum: 0
+ *                 exclusiveMinimum: true
  *                 example: 42.5
  *               productos:
  *                 type: array
@@ -215,7 +136,7 @@
  *                             example: 40
  *               animales:
  *                 type: array
- *                 description: Requerido para INDIVIDUAL. La cantidad total de animales se calcula a partir del array.
+ *                 description: Requerido para INDIVIDUAL. La cantidad total de animales se calcula a partir del array. Límite de 150 animales y 2000 litros de promedio. Cada animal necesita al menos código o nombre.
  *                 items:
  *                   type: object
  *                   required: [categoria, estado, raza]
@@ -232,7 +153,8 @@
  *                       example: ORDENE
  *                     estado:
  *                       type: string
- *                       enum: [MASTITIS, TRATAMIENTO, PREPARTO, SANO]
+ *                       enum: [MASTITIS, PREPARTO, SANO, PROBLEMA_PODAL, PROBLEMA_UTERINO, ENFERMEDAD_GENERAL, TRATAMIENTO]
+ *                       description: Si la categoría es ORDENE, el estado tiene que ser SANO.
  *                       example: SANO
  *                     fechaNacimiento:
  *                       type: string
@@ -294,16 +216,23 @@
  */
 /**
  * @swagger
- * /establecimiento/listar:
+ * /establecimiento:
  *   get:
- *     summary: Listar el establecimiento de un usuario
- *     description: Devuelve los datos del establecimiento registrado para un usuario autenticado.
+ *     summary: Listar los establecimientos del usuario en la organización
+ *     description: Devuelve la membresía del usuario en la organización indicada por x-organizacion-id, con los establecimientos a los que está asignado.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
  *       200:
- *         description: Establecimiento obtenido correctamente
+ *         description: Establecimientos obtenidos correctamente
  *         content:
  *           application/json:
  *             schema:
@@ -316,43 +245,46 @@
  *                   type: string
  *                   example: Establecimientos obtenidos correctamente
  *                 data:
- *                   type: object
- *                   properties:
- *                     idEstablecimiento:
- *                       type: string
- *                       format: uuid
- *                       example: "c2b8e8a2-4f92-4f3f-b0c5-1a2b3c4d5e6f"
- *                     nombre:
- *                       type: string
- *                       example: Establecimiento Norte
- *                     localidad:
- *                       type: string
- *                       example: Rafaela
- *                     provincia:
- *                       type: string
- *                       example: Santa Fe
- *                     idUsuario:
- *                       type: string
- *                       format: uuid
- *                       example: "a1b2c3d4-5678-90ab-cdef-1234567890ab"
- *                     cuestionarioCompletado:
- *                       type: boolean
- *                       example: false
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       idOrganizacionUsuario: { type: string, format: uuid }
+ *                       idOrganizacion: { type: string, format: uuid }
+ *                       idUsuario: { type: string, format: uuid }
+ *                       rol: { type: string, example: ORG_OWNER }
+ *                       estado: { type: boolean, example: true }
+ *                       fechaCreacion: { type: string, format: date-time }
+ *                       establecimientoOrganizacionUsuarios:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *                           properties:
+ *                             idEstablecimientoOrganizacionUsuario: { type: string, format: uuid }
+ *                             idEstablecimiento: { type: string, format: uuid }
+ *                             idOrganizacionUsuario: { type: string, format: uuid }
+ *                             rol: { type: string, example: OWNER }
+ *                             estado: { type: boolean, example: true }
+ *                             fechaCreacion: { type: string, format: date-time }
+ *                             establecimiento:
+ *                               type: object
+ *                               properties:
+ *                                 idEstablecimiento: { type: string, format: uuid }
+ *                                 nombre: { type: string, example: Establecimiento Norte }
+ *                                 localidad: { type: string, nullable: true, example: Rafaela }
+ *                                 provincia: { type: string, nullable: true, example: Santa Fe }
+ *                                 fechaCreacion: { type: string, format: date-time }
+ *                                 idOrganizacion: { type: string, format: uuid }
+ *                                 cuestionarioCompletado: { type: boolean, example: false }
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *       400:
+ *         description: Falta el header x-organizacion-id
  *       401:
  *         description: Usuario no autenticado
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 401
- *                 message:
- *                   type: string
- *                   example: Usuario no autenticado
- *                 data:
- *                   type: null
+ *       403:
+ *         description: Sin acceso a la organización
  */
 
 /**
@@ -360,11 +292,23 @@
  * /establecimiento/invitacion/{idInvitacion}:
  *   delete:
  *     summary: Eliminar una invitación de establecimiento
- *     description: Elimina una invitación pendiente asociada al establecimiento del usuario autenticado.
+ *     description: Elimina una invitación pendiente del establecimiento. Roles permitidos OWNER y ADMIN.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: path
  *         name: idInvitacion
  *         required: true
@@ -417,10 +361,23 @@
  * /establecimiento/invitacion:
  *   get:
  *     summary: Obtener invitaciones de establecimiento
- *     description: Lista las invitaciones pendientes asociadas al establecimiento autenticado.
+ *     description: Lista las invitaciones del establecimiento. Solo para OWNER. Ojo, hoy responde 404 "Establecimiento no encontrado" porque en las rutas GET /establecimiento/{idEst} está declarada antes y toma "invitacion" como si fuera un ID.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     responses:
  *       200:
  *         description: Invitaciones obtenidas correctamente
@@ -434,7 +391,7 @@
  *                   example: true
  *                 message:
  *                   type: string
- *                   example: Invitaciones obtenidas correctamente
+ *                   example: Invitación enviada correctamente
  *                 data:
  *                   type: array
  *                   items:
@@ -455,11 +412,12 @@
  *                         example: "pendiente"
  *                       expiracion:
  *                         type: string
- *                         format: date-time
- *                         example: "2024-01-08T00:00:00.000Z"
+ *                         format: date
+ *                         example: "2024-01-08"
  *                       rol:
  *                         type: string
- *                         example: ADMIN
+ *                         description: Nombre legible del rol
+ *                         example: Administrador del establecimiento
  *       400:
  *         description: Acceso no válido o datos inválidos
  *         content:
@@ -474,7 +432,8 @@
  *                   type: string
  *                   example: Acceso a establecimiento no válido
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -489,7 +448,8 @@
  *                   type: string
  *                   example: Usuario no autenticado
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  *       403:
  *         description: Permisos insuficientes para obtener invitaciones
  *         content:
@@ -504,95 +464,305 @@
  *                   type: string
  *                   example: Permisos insuficientes para obtener invitaciones
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  */
+
 /**
  * @swagger
- * /establecimiento/editar-nombre:
- *   patch:
- *     summary: Editar el nombre del establecimiento
- *     description: Permite actualizar el nombre del establecimiento del usuario autenticado.
+ * /establecimiento/{idEst}:
+ *   get:
+ *     summary: Obtener un establecimiento por ID
+ *     description: Devuelve la asignación del usuario a ese establecimiento junto con los datos del establecimiento. Si el usuario no está asignado, responde 404.
  *     tags: [Establecimientos]
  *     security:
- *       - bearerAuth: []
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: path
+ *         name: idEst
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Establecimiento obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode: { type: integer, example: 200 }
+ *                 message: { type: string, example: Establecimiento obtenido correctamente }
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     idEstablecimientoOrganizacionUsuario: { type: string, format: uuid }
+ *                     idEstablecimiento: { type: string, format: uuid }
+ *                     idOrganizacionUsuario: { type: string, format: uuid }
+ *                     rol: { type: string, example: OWNER }
+ *                     estado: { type: boolean, example: true }
+ *                     fechaCreacion: { type: string, format: date-time }
+ *                     establecimiento:
+ *                       type: object
+ *                       properties:
+ *                         idEstablecimiento: { type: string, format: uuid }
+ *                         nombre: { type: string, example: Establecimiento Norte }
+ *                         localidad: { type: string, nullable: true, example: Rafaela }
+ *                         provincia: { type: string, nullable: true, example: Santa Fe }
+ *                         fechaCreacion: { type: string, format: date-time }
+ *                         idOrganizacion: { type: string, format: uuid }
+ *                         cuestionarioCompletado: { type: boolean }
+ *                 success: { type: boolean, example: true }
+ *       400:
+ *         description: Falta el header x-organizacion-id
+ *       401:
+ *         description: Usuario no autenticado
+ *       403:
+ *         description: Sin acceso a la organización
+ *       404:
+ *         description: Establecimiento no encontrado
+ */
+
+/**
+ * @swagger
+ * /establecimiento/cuestionario/info:
+ *   get:
+ *     summary: Obtener el cuestionario del establecimiento
+ *     description: Devuelve la configuración cargada en el cuestionario inicial. Roles permitidos OWNER y ADMIN. Ojo, responde con código 201 aunque es una consulta.
+ *     tags: [Establecimientos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       201:
+ *         description: Cuestionario obtenido correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 statusCode: { type: integer, example: 201 }
+ *                 message: { type: string, example: Cuestionario obtenido correctamente }
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     idEstablecimiento: { type: string, format: uuid }
+ *                     tipo_seguimiento: { type: string, enum: [RODEO, RODEO_UNICO, INDIVIDUAL] }
+ *                     cantidad_vacas: { type: integer, nullable: true, example: 120 }
+ *                     productos:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           nombre: { type: string, example: Leche Entera }
+ *                           id: { type: string, format: uuid }
+ *                     ordeñe_por_dia: { type: integer, nullable: true, example: 2 }
+ *                     tipo_ordeñe: { type: string, nullable: true, example: linea }
+ *                     litros_por_dia: { type: number, nullable: true, example: 25.5 }
+ *                     venta_leche: { type: string, nullable: true, example: INDUSTRIA }
+ *                     empleados: { type: boolean, nullable: true }
+ *                     cantidad_empleados: { type: integer, nullable: true }
+ *                     modificado_en: { type: string, format: date-time, nullable: true }
+ *                     localidad: { type: string, nullable: true }
+ *                     provincia: { type: string, nullable: true }
+ *                     rodeos:
+ *                       type: array
+ *                       description: Rodeos de la configuración (vacío en seguimiento INDIVIDUAL)
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           idRodeo: { type: string, format: uuid }
+ *                           idConfiguracion: { type: string, format: uuid }
+ *                           tipoRodeo: { type: string, example: ALTA_PRODUCCION }
+ *                           cantVacas: { type: integer }
+ *                           costoRacion: { type: string, example: "150.5" }
+ *                     animales:
+ *                       type: array
+ *                       description: Animales del establecimiento (vacío en seguimiento por rodeo)
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           idAnimal: { type: string, format: uuid }
+ *                           idRodeo: { type: string, format: uuid, nullable: true }
+ *                           codigo: { type: string, nullable: true }
+ *                           nombre: { type: string, nullable: true }
+ *                           categoria: { type: string, example: ORDENE }
+ *                           estado: { type: string, example: SANO }
+ *                           genero: { type: string, example: HEMBRA }
+ *                           activo: { type: boolean }
+ *                           fechaNacimiento: { type: string, format: date-time, nullable: true }
+ *                 success: { type: boolean, example: true }
+ *       400:
+ *         description: Faltan los headers de organización/establecimiento
+ *       401:
+ *         description: Usuario no autenticado
+ *       403:
+ *         description: Sin acceso al establecimiento o rol no permitido (EMPLOYEE)
+ *       404:
+ *         description: Cuestionario no encontrado para este establecimiento
+ */
+
+/**
+ * @swagger
+ * /establecimiento/invitacion:
+ *   post:
+ *     summary: Invitar a un usuario al establecimiento
+ *     description: Envía por email una invitación para sumarse al establecimiento con el rol indicado. Vence a los 7 días. Solo para OWNER.
+ *     tags: [Establecimientos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - nombre
+ *             required: [correo, rol]
  *             properties:
- *               nombre:
+ *               correo:
  *                 type: string
- *                 description: Nuevo nombre del establecimiento
- *                 example: Establecimiento Sur
+ *                 format: email
+ *                 example: empleado@dominio.com
+ *               rol:
+ *                 type: string
+ *                 enum: [ADMIN, EMPLOYEE]
+ *                 example: EMPLOYEE
  *     responses:
  *       200:
- *         description: Nombre del establecimiento actualizado correctamente
+ *         description: Invitación enviada correctamente
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 200
- *                 message:
- *                   type: string
- *                   example: Nombre del establecimiento actualizado correctamente
+ *                 statusCode: { type: integer, example: 200 }
+ *                 message: { type: string, example: Invitación enviada correctamente }
  *                 data:
  *                   type: object
  *                   properties:
- *                     idEstablecimiento:
- *                       type: string
- *                       format: uuid
- *                       example: "c2b8e8a2-4f92-4f3f-b0c5-1a2b3c4d5e6f"
- *                     nombre:
- *                       type: string
- *                       example: Establecimiento Sur
- *                     localidad:
- *                       type: string
- *                       example: Rafaela
- *                     provincia:
- *                       type: string
- *                       example: Santa Fe
- *                     idUsuario:
- *                       type: string
- *                       format: uuid
- *                       example: "a1b2c3d4-5678-90ab-cdef-1234567890ab"
- *                     cuestionarioCompletado:
- *                       type: boolean
- *                       example: false
+ *                     invitador:
+ *                       type: object
+ *                       properties:
+ *                         nombre: { type: string, example: Usuario de Prueba }
+ *                     establecimiento:
+ *                       type: object
+ *                       properties:
+ *                         nombre: { type: string, example: Establecimiento Norte }
+ *                     rol: { type: string, example: EMPLOYEE }
+ *                     expiraEn: { type: string, format: date-time }
+ *                 success: { type: boolean, example: true }
  *       400:
- *         description: Nombre inválido
+ *         description: Correo o rol inválido, o faltan los headers de organización/establecimiento
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 400
- *                 message:
- *                   type: string
- *                   example: El nombre es obligatorio
+ *                 statusCode: { type: integer, example: 400 }
+ *                 message: { type: string, example: Validation error }
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   description: Un campo por cada dato inválido, con su mensaje
+ *                   example: { correo: "Correo electrónico no válido" }
+ *                 success: { type: boolean, example: false }
  *       401:
  *         description: Usuario no autenticado
+ *       403:
+ *         description: Solo el OWNER del establecimiento puede invitar
+ *       500:
+ *         description: Ya existe una invitación pendiente para ese correo (hoy sale como error interno)
+ */
+
+/**
+ * @swagger
+ * /establecimiento/rodeos/get:
+ *   get:
+ *     summary: Listar los rodeos del establecimiento
+ *     description: Devuelve los rodeos de la configuración del establecimiento con sus razas, con etiquetas legibles.
+ *     tags: [Establecimientos]
+ *     security:
+ *       - cookieAuth: []
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Rodeos obtenidos correctamente
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 401
- *                 message:
- *                   type: string
- *                   example: Usuario no autenticado
+ *                 statusCode: { type: integer, example: 200 }
+ *                 message: { type: string, example: Rodeos obtenidos correctamente }
  *                 data:
- *                   type: null
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       idRodeo: { type: string, format: uuid }
+ *                       label: { type: string, description: Nombre legible del tipo de rodeo, example: Rodeo Alta Producción }
+ *                       value: { type: string, description: Identificador del tipo de rodeo, example: ALTA_PRODUCCION }
+ *                       costoRacion: { type: string, example: "150.5" }
+ *                       cantVacas: { type: integer, example: 120 }
+ *                       razas:
+ *                         type: array
+ *                         items:
+ *                           type: object
+ *                           properties:
+ *                             idRaza: { type: string, format: uuid }
+ *                             nombre: { type: string, description: Nombre legible de la raza, example: Holando Argentino }
+ *                             value: { type: string, description: Identificador de la raza, example: HOLANDO_ARGENTINO }
+ *                             cantVacas: { type: integer, example: 80 }
+ *                 success: { type: boolean, example: true }
+ *       400:
+ *         description: Faltan los headers de organización/establecimiento
+ *       401:
+ *         description: Usuario no autenticado
+ *       403:
+ *         description: Sin acceso al establecimiento
+ *       404:
+ *         description: Establecimiento no encontrado
  */
