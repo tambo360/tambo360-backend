@@ -69,6 +69,7 @@ Content-Type: application/json
 {
   "id_lote": "uuid-del-lote",
   "tipoMerma": "MASTITIS",
+  "fecha": "31/02/2026",
   "cantidad": 25,
   "observaciones": "Detectado en el ordeñe de la mañana"
 }
@@ -223,6 +224,7 @@ Content-Type: application/json
 
 {
   "tipoMerma": "FALLA_EQUIPO",
+  "fecha": "31/02/2026",
   "cantidad": 30,
   "observaciones": "Corregido tras revisión"
 }

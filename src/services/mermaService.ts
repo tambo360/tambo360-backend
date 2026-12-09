@@ -39,6 +39,7 @@ class MermaService {
 
       return tx.merma.create({
         data: {
+          fechaCreacion: data.fecha,
           tipo: data.tipoMerma,
           observacion: data.observaciones,
           cantidad: data.cantidad,
@@ -178,6 +179,7 @@ class MermaService {
       return tx.merma.update({
         where: { idMerma },
         data: {
+          fechaCreacion: data.fecha ?? merma.fechaCreacion,
           tipo: data.tipoMerma ?? merma.tipo,
           observacion: data.observaciones ?? merma.observacion,
           cantidad: data.cantidad ?? merma.cantidad
