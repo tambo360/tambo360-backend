@@ -9,7 +9,7 @@ export const registerSchema = z.object({
         .regex(/[A-Z]/, "La contraseña debe contener al menos una letra mayúscula")
         .regex(/[a-z]/, "La contraseña debe contener al menos una letra minúscula")
         .regex(/\d/, "La contraseña debe contener al menos un número")
-        .regex(/[@$!%*?&]/, "La contraseña debe contener al menos un carácter especial")
+        .regex(/[@$!%*?&.]/, "La contraseña debe contener al menos un carácter especial")
         .max(50, "La contraseña no puede exceder los 50 caracteres")
 })
 
@@ -20,7 +20,7 @@ export const  passwordValidationSchema = z.object({
         .regex(/[A-Z]/, "La contraseña debe contener al menos una letra mayúscula")
         .regex(/[a-z]/, "La contraseña debe contener al menos una letra minúscula")
         .regex(/\d/, "La contraseña debe contener al menos un número")
-        .regex(/[@$!%*?&]/, "La contraseña debe contener al menos un carácter especial")
+        .regex(/[@$!%*?&.]/, "La contraseña debe contener al menos un carácter especial")
         .max(50, "La contraseña no puede exceder los 50 caracteres")
 })
 
