@@ -232,11 +232,12 @@ export class DashboardService {
         const resultado = Object.entries(mesesMap).map(([key, valor]) => {
 
             const [anio, mes] = key.split("-").map(Number)
+            const [entero, decimal] = String(valor).split('.');
 
             return {
                 mes: meses[mes], // tu array de meses
                 anio,
-                valor
+                valor: decimal ? Number(`${entero}.${decimal.slice(0, 2)}`) : valor
             }
 
         })
