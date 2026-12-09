@@ -24,8 +24,7 @@ export class DashboardService {
 
 
         const totalMermas = Object.values(summary).reduce((sum, cat: any) => sum + cat.mermas, 0)
-        let totalCostos = Object.values(summary).reduce((sum, cat: any) => sum + cat.costos, 0)
-        totalCostos += costoGeneral.reduce((sum, costo) => sum + Number(costo.monto), 0)
+        let totalCostos = costoGeneral.reduce((sum, costo) => sum + Number(costo.monto), 0)
 
         return {
             litros: summary.leches?.cantidad || 0,
