@@ -48,11 +48,11 @@ export const crearCostoGeneralSchema = z.object({
         message: "Tipo de costo inválido"
     }),
 
-    descripcion: z.string().max(100, "La descripción no puede superar los 100 caracteres").optional(),
+    descripcion: z.string().max(250, "La descripción no puede superar los 250 caracteres").optional(),
 
     monto: z.coerce.number().positive(
         "El monto debe ser mayor a 0"
-    ),
+    ).max(100_000_000, "El monto supera el límite permitido ($100.000.000)"),
 
     fecha: z.coerce.date({
         message: "Fecha inválida"
@@ -70,11 +70,11 @@ export const actualizarCostoGeneralSchema = z.object({
 
     tipoCosto: z.nativeEnum(TipoCostoGeneral).optional(),
 
-    descripcion: z.string().max(100, "La descripción no puede superar los 100 caracteres").optional(),
+    descripcion: z.string().max(250, "La descripción no puede superar los 250 caracteres").optional(),
 
     monto: z.coerce.number().positive(
         "El monto debe ser mayor a 0"
-    ).optional(),
+    ).max(100_000_000, "El monto supera el límite permitido ($100.000.000)").optional(),
 
     fecha: z.coerce.date().optional(),
 
