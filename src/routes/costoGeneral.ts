@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/authMiddleware";
 import { orgContext, estContext, requireOrgAccess, establecimientoRequireOrgAccess, requireRoles } from "../middleware/orgMiddleware";
-import { crear, listar, getResumen, actualizar, eliminar } from "../controllers/costoGeneralController";
+import { crear, listar, getResumen, actualizar, eliminar, getCostosCategoriaFormdata } from "../controllers/costoGeneralController";
 import { RolEstablecimiento } from "@prisma/client";
 import { tamboCrudLimiter, tamboGetLimiter } from "../middleware/RateLimit";
 
@@ -25,5 +25,9 @@ router.get("/resumen", requireRoles({ est: [RolEstablecimiento.OWNER, RolEstable
 router.get("/", listar);
 router.patch("/:id", requireRoles({ est: [RolEstablecimiento.OWNER, RolEstablecimiento.ADMIN] }), actualizar);
 router.delete("/:id", requireRoles({ est: [RolEstablecimiento.OWNER, RolEstablecimiento.ADMIN] }), eliminar);
+
+
+//Rutas de Informacion
+router.get("/costos-categoria/form-data", getCostosCategoriaFormdata);
 
 export default router;

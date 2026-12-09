@@ -186,6 +186,58 @@ Requiere rol `OWNER` o `ADMIN`. Solo permite eliminar costos persistidos pertene
 }
 ```
 
+## 6. Obtener categorias de costos para el select
+
+**Método:** `GET`  
+**Ruta:** `/api/costos-generales/costos-categoria/form-data`
+
+
+### Response `200`
+
+```json
+{
+    "statusCode": 200,
+    "message": "Formdata obtenido correctamente",
+    "data": {
+        "categorias": [
+            {
+                "label": "Personal",
+                "value": "PERSONAL"
+            },
+            {
+                "label": "Alimentación",
+                "value": "ALIMENTACION"
+            },
+            {
+                "label": "Servicios",
+                "value": "SERVICIOS"
+            },
+            {
+                "label": "Logística",
+                "value": "LOGISTICA"
+            },
+            {
+                "label": "Mantenimiento",
+                "value": "MANTENIMIENTO"
+            },
+            {
+                "label": "Veterinario",
+                "value": "VETERINARIO"
+            },
+            {
+                "label": "Inmueble",
+                "value": "INMUEBLE"
+            },
+            {
+                "label": "Otro",
+                "value": "OTRO"
+            }
+        ]
+    },
+    "success": true
+}
+```
+
 ## Errores comunes
 
 | Código | Situación |

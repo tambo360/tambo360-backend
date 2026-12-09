@@ -1,4 +1,4 @@
-import { MotivoMovimientoAnimal, Razas, TipoMerma, TipoRodeo, CausaMovimientoAnimal, EstadoSanitarioAnimal, CategoriaAnimal, TipoMovimientoAnimal } from "@prisma/client";
+import { MotivoMovimientoAnimal, Razas, TipoMerma, TipoRodeo, CausaMovimientoAnimal, EstadoSanitarioAnimal, CategoriaAnimal, TipoMovimientoAnimal, TipoCostoGeneral } from "@prisma/client";
 import { MotivoMovimientoAnimalTransferencia } from "../types";
 
 export const formatDate = (date: Date): string => {
@@ -225,7 +225,6 @@ export const obtenerTurno = (fechaProduccion: Date): "mañana" | "tarde" => {
 }
 
 
-
 export const estadoPorCausa: Record<CausaMovimientoAnimal, EstadoSanitarioAnimal> = {
     [CausaMovimientoAnimal.MASTITIS]:
         EstadoSanitarioAnimal.MASTITIS,
@@ -301,4 +300,16 @@ export const causasPorMotivo: Record<MotivoMovimientoAnimalTransferencia, CausaM
     [MotivoMovimientoAnimal.TRANSFERENCIA_RECUPERACION]: [
         CausaMovimientoAnimal.ALTA_MEDICA,
     ],
+};
+
+
+export const TipoCostoGeneralMetaData: Record<TipoCostoGeneral, { label: string, value: string }> = {
+    [TipoCostoGeneral.PERSONAL]: { label: 'Personal', value: TipoCostoGeneral.PERSONAL },
+    [TipoCostoGeneral.ALIMENTACION]: { label: 'Alimentación', value: TipoCostoGeneral.ALIMENTACION },
+    [TipoCostoGeneral.SERVICIOS]: { label: 'Servicios', value: TipoCostoGeneral.SERVICIOS },
+    [TipoCostoGeneral.LOGISTICA]: { label: 'Logística', value: TipoCostoGeneral.LOGISTICA },
+    [TipoCostoGeneral.MANTENIMIENTO]: { label: 'Mantenimiento', value: TipoCostoGeneral.MANTENIMIENTO },
+    [TipoCostoGeneral.VETERINARIO]: { label: 'Veterinario', value: TipoCostoGeneral.VETERINARIO },
+    [TipoCostoGeneral.INMUEBLE]: { label: 'Inmueble', value: TipoCostoGeneral.INMUEBLE },
+    [TipoCostoGeneral.OTRO]: { label: 'Otro', value: TipoCostoGeneral.OTRO },
 };

@@ -214,3 +214,30 @@ export const eliminar = async (req: Request, res: Response, next: NextFunction) 
         next(error);
     }
 };
+
+export const getCostosCategoriaFormdata = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const idEstablecimiento = req.estAccess?.idEstablecimiento;
+
+        if (!idEstablecimiento) {
+            throw new AppError(
+                "No se pudo determinar el establecimiento",
+                400
+            );
+        }
+
+        const formData =  costoGeneralService.getCostosCategoriaFormdata();
+
+        return res
+            .status(200)
+            .json(
+                ApiResponse.success(
+                    formData,
+                    "Formdata obtenido correctamente"
+                )
+            );
+
+    } catch (error) {
+        next(error);
+    }
+};

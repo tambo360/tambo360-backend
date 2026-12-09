@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { TipoCostoGeneralMetaData } from "../utils";
 import { AppError } from "../utils/AppError";
 import { TipoCostoGeneral } from "@prisma/client";
 
@@ -537,6 +538,13 @@ class CostoGeneralService {
         await prisma.costoGeneral.delete({
             where: { idCostoGeneral }
         });
+    }
+
+    getCostosCategoriaFormdata() {
+
+        const categorias = Object.values(TipoCostoGeneralMetaData);
+
+        return { categorias };
     }
 
 
