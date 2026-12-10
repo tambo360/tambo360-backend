@@ -213,7 +213,7 @@ export const actualizarEstSchema = z.object({
     idEst: z.string().uuid("ID de establecimiento inválido"),
     nombre: z.string().max(50, "El nombre del establecimiento no puede superar los 50 caracteres"),
     tipo_ordenie: z.enum(TipoOrdenie, "Formato de ordeñe inválido"),
-    ordenie_dia: z.number("La cantidad debe ser un número").int("La cantidad deber ser un entero").positive("La cantidad debe ser positiva").max(3, "La cantidad de ordeñes por dia no puede ser mayor a 3"),
+    ordenie_dia: z.number("La cantidad debe ser un número").int("La cantidad deber ser un entero").positive("La cantidad debe ser positiva").max(4, "La cantidad de ordeñes por dia no puede ser mayor a 4"),
     promLitros: z.number().positive("El promedio de litros debe ser un número positivo"),
     ubicacion: z.object({
         provincia: requiredString("La provincia es obligatoria"),

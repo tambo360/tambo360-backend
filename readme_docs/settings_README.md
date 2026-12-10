@@ -28,7 +28,7 @@ Actualiza datos básicos y de ordeñe. El body es JSON:
 }
 ```
 
-Campos: `idEst` UUID, `nombre` máximo 50 caracteres, `tipo_ordenie` (`balde`, `linea`, `espina_de_pescado`, `rotativo`, `manual`, `otro`), `ordenie_dia` entero de 1 a 3, `promLitros` positivo y ubicación con provincia/localidad de 2 a 100 caracteres.
+Campos: `idEst` UUID, `nombre` máximo 50 caracteres, `tipo_ordenie` (`balde`, `linea`, `espina_de_pescado`, `rotativo`, `manual`, `otro`), `ordenie_dia` entero de 1 a 4, `promLitros` positivo y ubicación con provincia/localidad de 2 a 100 caracteres.
 
 Respuesta: `data` contiene `conf` y `establecimiento`. Errores: `400`, `401` y `403`.
 
