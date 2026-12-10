@@ -43,8 +43,8 @@ Campos comunes a ambas variantes:
 |-------|------|-------------|-------------|
 | `tipoSeguimiento` | enum | Sí | `RODEO`, `RODEO_UNICO` o `INDIVIDUAL` |
 | `idLote` | string (UUID) | Sí | ID único del lote |
-| `tempTanque` | number | Condicional | Temperatura mayor a 0; obligatoria únicamente si `destino = TANQUE_FRIO` |
-| `destino` | enum | Sí | `TANQUE_FRIO`, `VENTA` o `FABRICA_QUESOS` |
+| `tempTanque` | number | Condicional |
+| `destino` | enum | Sí | `INDUSTRIA`, `COOPERATIVA`, `ELABORACION_PROPIA` o `VENTA_DIRECTA_MERCADO_LOCAL` |
 | `idProducto` | string (UUID) | Sí | ID del producto a producir |
 | `cantidad` | number | Sí | Cantidad de producción, debe ser mayor a 0 |
 | `unidad` | enum | Sí | `kg` o `litros` |
@@ -76,7 +76,7 @@ Campos adicionales si `tipoSeguimiento = INDIVIDUAL`:
   "tipoSeguimiento": "RODEO",
   "idLote": "550e8400-e29b-41d4-a716-446655440000",
   "tempTanque": 4.5,
-  "destino": "TANQUE_FRIO",
+  "destino": "INDUSTRIA",
   "idProducto": "550e8400-e29b-41d4-a716-446655440001",
   "cantidad": 100,
   "unidad": "kg",
@@ -93,7 +93,7 @@ Campos adicionales si `tipoSeguimiento = INDIVIDUAL`:
   "tipoSeguimiento": "INDIVIDUAL",
   "idLote": "550e8400-e29b-41d4-a716-446655440010",
   "tempTanque": 3.2,
-  "destino": "VENTA",
+  "destino": "VENTA_DIRECTA_MERCADO_LOCAL",
   "idProducto": "550e8400-e29b-41d4-a716-446655440001",
   "cantidad": 80,
   "unidad": "litros",
@@ -127,7 +127,7 @@ Campos adicionales si `tipoSeguimiento = INDIVIDUAL`:
     "cantidad": 100,
     "unidad": "kg",
     "tempTanque": 4.5,
-    "destino": "TANQUE_FRIO",
+    "destino": "COOPERATIVA",
     "cantBajadas": 2,
     "estado": false,
     "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
@@ -227,7 +227,7 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440002
           },
           "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
           "cantAnimales": 15,
-          "destino": "VENTA",
+          "destino": "VENTA_DIRECTA_MERCADO_LOCAL",
           "tempTanque": 4.5,
           "rodeo": {
             "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
@@ -321,8 +321,8 @@ El body del request debe incluir el `tipoSeguimiento` configurado en el establec
 | `cantidad` | number | Sí | Cantidad de producción, mayor a 0 |
 | `unidad` | enum | No | Unidad de medida (`kg`, `litros`) |
 | `fechaProduccion` | string | No | Fecha en formato `dd/mm/aaaa` |
-| `tempTanque` | number | Condicional | Temperatura mayor a 0; obligatoria únicamente si `destino = TANQUE_FRIO` |
-| `destino` | enum | Sí | `TANQUE_FRIO`, `VENTA` o `FABRICA_QUESOS` |
+| `tempTanque` | number | Condicional |
+| `destino` | enum | Sí | `INDUSTRIA`, `COOPERATIVA`, `ELABORACION_PROPIA` o `VENTA_DIRECTA_MERCADO_LOCAL` |
 | `cantBajadas` | integer | Sí | Cantidad de bajadas, entre 1 y 100 |
 
 Campos adicionales según el `tipoSeguimiento`:
@@ -348,7 +348,7 @@ Campos adicionales según el `tipoSeguimiento`:
   "unidad": "litros",
   "fechaProduccion": "16/05/2026",
   "tempTanque": 4.5,
-  "destino": "VENTA",
+  "destino": "ELABORACION_PROPIA",
   "cantBajadas": 2,
   "idRodeo": "550e8400-e29b-41d4-a716-446655440003"
 }
@@ -364,7 +364,7 @@ Campos adicionales según el `tipoSeguimiento`:
   "unidad": "litros",
   "fechaProduccion": "16/05/2026",
   "tempTanque": 3.5,
-  "destino": "TANQUE_FRIO",
+  "destino": "ELABORACION_PROPIA",
   "cantBajadas": 2,
   "animales": [
     {
@@ -396,7 +396,7 @@ Campos adicionales según el `tipoSeguimiento`:
     "cantidad": 120,
     "unidad": "litros",
     "tempTanque": 4.5,
-    "destino": "VENTA",
+    "destino": "ELABORACION_PROPIA",
     "cantBajadas": 2,
     "estado": false,
     "idProducto": "550e8400-e29b-41d4-a716-446655440001",
@@ -473,7 +473,7 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
       "unidad": "kg",
       "estado": true,
       "tempTanque": 4.5,
-      "destino": "VENTA",
+      "destino": "ELABORACION_PROPIA",
       "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
       "cantAnimales": 15,
       "idProducto": "550e8400-e29b-41d4-a716-446655440001",
