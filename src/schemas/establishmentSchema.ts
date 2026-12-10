@@ -98,7 +98,7 @@ export const AnimalSchema = z.object({
 const questionnaireBaseSchema = z.object({
     idEstablecimiento: z.string("El ID del establecimiento es obligatorio").uuid("ID de establecimiento no válido"),
     productos: z.array(productSchema).optional(),
-    cantOrdenie: z.number("La cantidad de ordeñe es obligatoria").int("La cantidad de ordeñe debe ser un número entero").positive("La cantidad de ordeñe debe ser un número entero positivo"),
+    cantOrdenie: z.number("La cantidad de ordeñe es obligatoria").int("La cantidad de ordeñe debe ser un número entero").positive("La cantidad de ordeñe debe ser un número entero positivo").max(4, "La cantidad de ordeñe no puede superar los 4"),
     tipoOrdenie: z.enum(TipoOrdenie, "El tipo de ordeñe debe ser un valor válido"),
     promDEL: z.number("El promedio de DEL es obligatorio").positive("El promedio de DEL debe ser un número positivo"),
     promLitros: z.number("El promedio de litros es obligatorio").positive("El promedio de litros debe ser un número positivo"),
