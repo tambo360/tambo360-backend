@@ -12,9 +12,10 @@ Esta API permite gestionar lotes de producción dentro de un establecimiento. Re
 
 ## Headers Requeridos
 
+El token JWT viaja en la cookie `token`, que el back setea al iniciar sesión. No se usa el header `Authorization`.
+
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento |
 
@@ -142,7 +143,8 @@ Campos adicionales si `tipoSeguimiento = INDIVIDUAL`:
         "idProduccionRodeo": "uuid-produccion-rodeo",
         "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
         "idLote": "550e8400-e29b-41d4-a716-446655440000",
-        "raza": "HOLANDO_ARGENTINO",
+        "idRaza": "uuid-raza",
+        "razaNombre": "HOLANDO_ARGENTINO",
         "cantVacas": 40
       }
     ]
@@ -191,7 +193,7 @@ En lotes con seguimiento `RODEO` o `RODEO_UNICO`, `produccionRodeos` conserva la
 
 ```bash
 GET /lote/listar?page=1&limit=10&orden=asc&estado=false&fecha_desde=01/05/2026&fecha_hasta=15/05/2026
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440001
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440002
 ```
@@ -270,7 +272,7 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440002
 
 ```bash
 DELETE /lote/550e8400-e29b-41d4-a716-446655440000
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```
@@ -332,7 +334,7 @@ Campos adicionales según el `tipoSeguimiento`:
 | `animales[].idAnimal` | string (UUID) | Sí | ID del animal |
 | `animales[].litros` | number | Sí | Litros producidos por el animal |
 | `animales[].destino` | enum | Sí | Destino de la producción: `TANQUE` o `DESCARTE` |
-| `animales[].estado` | enum | Sí | Estado sanitario: `MASTITIS`, `TRATAMIENTO`, `PREPARTO` o `SANO` |
+| `animales[].estado` | enum | Sí | Estado sanitario: `MASTITIS`, `PREPARTO`, `SANO`, `PROBLEMA_PODAL`, `PROBLEMA_UTERINO`, `ENFERMEDAD_GENERAL` o `TRATAMIENTO` |
 
 > El backend valida que el `tipoSeguimiento` enviado coincida con la configuración del establecimiento. El lote debe estar en estado `false` para poder editarlo.
 
@@ -409,7 +411,8 @@ Campos adicionales según el `tipoSeguimiento`:
         "idProduccionRodeo": "uuid-produccion-rodeo",
         "idRodeo": "550e8400-e29b-41d4-a716-446655440003",
         "idLote": "550e8400-e29b-41d4-a716-446655440000",
-        "raza": "HOLANDO_ARGENTINO",
+        "idRaza": "uuid-raza",
+        "razaNombre": "HOLANDO_ARGENTINO",
         "cantVacas": 40
       }
     ]
@@ -450,7 +453,7 @@ Campos adicionales según el `tipoSeguimiento`:
 
 ```bash
 GET /lote/buscar/550e8400-e29b-41d4-a716-446655440000
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```
@@ -513,23 +516,13 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
         }
       ]
     },
-    "alertas": [
-      {
-        "id": "uuid-alerta",
-        "idEstablecimiento": "uuid-establecimiento",
-        "idLote": "550e8400-e29b-41d4-a716-446655440000",
-        "producto": "Leche Fresca",
-        "categoria": "leches",
-        "nivel": "alto",
-        "descripcion": "Temperatura del lote supera el límite",
-        "creadoEn": "2026-05-15T14:00:00.000Z",
-        "visto": false
-      }
-    ],
+    "alertas": null,
     "alertasError": null
   }
 }
 ```
+
+> Por ahora `alertas` y `alertasError` siempre vienen en `null`: la consulta de alertas está desactivada en el código hasta que se retome la parte de IA.
 
 #### Posibles Errores
 
@@ -559,7 +552,7 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 
 ```bash
 POST /lote/completar/550e8400-e29b-41d4-a716-446655440000
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```

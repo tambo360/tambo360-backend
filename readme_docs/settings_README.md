@@ -4,7 +4,7 @@ Documentación de los endpoints montados bajo `/api/conf`.
 
 ## Autenticación y contexto
 
-Todos requieren JWT, `x-organizacion-id` y `x-establecimiento-id`. La ruta aplica esta cadena global:
+Todos requieren JWT (en la cookie `token`, que el back setea al iniciar sesión; no se usa el header `Authorization`), `x-organizacion-id` y `x-establecimiento-id`. La ruta aplica esta cadena global:
 
 `authenticate -> orgContext -> requireOrgAccess -> establecimientoRequireOrgAccess -> estContext`
 
@@ -76,7 +76,7 @@ Incrementa el rodeo y realiza upsert de cada raza. La cantidad registrada es la 
 }
 ```
 
-Cada animal requiere `categoria`, `estado`, `raza` y código o nombre. Un animal `ORDENE` solo puede tener estado `SANO`. El establecimiento no puede superar 70 animales activos.
+Cada animal requiere `categoria`, `estado`, `raza` y código o nombre. Un animal `ORDENE` solo puede tener estado `SANO`. El establecimiento no puede superar 150 animales activos.
 
 Motivos: `INGRESO_COMPRA`, `INGRESO_NACIMIENTO`. Responde `200`. Errores: `400`, `401`, `403` y `404`.
 
@@ -95,7 +95,7 @@ Motivos: `INGRESO_COMPRA`, `INGRESO_NACIMIENTO`. Responde `200`. Errores: `400`,
   "raza": {
         "idRaza": "uuid-raza-origen",
         "raza": "HOLANDO_ARGENTINO",
-        "cantVacas": 2;
+        "cantVacas": 2
   },
   "observacion": "Venta"
 }
@@ -108,11 +108,11 @@ Motivos: `INGRESO_COMPRA`, `INGRESO_NACIMIENTO`. Responde `200`. Errores: `400`,
   "tipoSeguimiento": "INDIVIDUAL",
   "tipo": "EGRESO",
   "motivo": "EGRESO_DESCARTE",
-  "animales": "uuid-animal"
+  "animal": "uuid-animal"
 }
 ```
 
-Motivos: `EGRESO_VENTA`, `EGRESO_DESCARTE`, `EGRESO_MUERTE`. En individual, `cantidad` debe coincidir con la cantidad de IDs y los animales se marcan como inactivos. Responde `200`. Errores: `400`, `401`, `403` y `404`.
+Motivos: `EGRESO_VENTA`, `EGRESO_DESCARTE`, `EGRESO_MUERTE`. En individual se da de baja un animal por request (`animal` es el UUID del animal) y queda marcado como inactivo. Responde `200`. Errores: `400`, `401`, `403` y `404`.
 
 ## 4. Listar animales
 
@@ -124,7 +124,7 @@ Disponible únicamente con seguimiento `INDIVIDUAL`. Query opcional:
 | --------- | ------- | ------: | --------------------------------------------- |
 | `codigo`  | string  |       - | Coincidencia parcial                          |
 | `nombre`  | string  |       - | Coincidencia parcial                          |
-| `estado`  | enum    |       - | `MASTITIS`, `TRATAMIENTO`, `PREPARTO`, `SANO` |
+| `estado`  | enum    |       - | `MASTITIS`, `PREPARTO`, `SANO`, `PROBLEMA_PODAL`, `PROBLEMA_UTERINO`, `ENFERMEDAD_GENERAL`, `TRATAMIENTO` |
 | `orden`   | enum    |   `asc` | `asc` o `desc`                                |
 | `page`    | integer |     `1` | Mayor que 0                                   |
 | `limit`   | integer |    `10` | Entre 1 y 100                                 |
@@ -136,10 +136,6 @@ Devuelve animales activos con `DEL`, `situacion`, género, observación y produc
 **GET** `/api/conf/movimiento`
 
 No recibe query ni body. Devuelve movimientos de la configuración actual, con `tipo`, motivo normalizado, origen/destino, cantidad, observación, fecha, usuario y detalles de animales.
-
-> El controlador conserva actualmente el mensaje de éxito `Animal actualizado correctamente`, aunque la operación obtiene movimientos.
->
-> Advertencia de implementación: el controlador valida `listaMovimientosSchema` contra el string del establecimiento en lugar de `{ idEst: string }`; por ese motivo la ruta puede responder `400` antes de consultar el servicio.
 
 Errores: `400`, `401`, `403` y `404`.
 
@@ -164,7 +160,9 @@ Parámetros:
 | `fechaNacimiento` |          No | Fecha                             |
 | `fechaParto`      |          No | Se guarda como `fechaUltimoParto` |
 
-No actualiza categoría, estado ni raza. Responde `200`. Errores: `400`, `401` y `403`.
+No actualiza categoría, estado ni raza.
+
+> Ojo: hoy `fechaNacimiento` y `fechaParto` se validan como fecha (`z.date`), pero al venir por query llegan como texto, así que si se mandan la request responde `400`. Sin esas dos fechas funciona. Responde `200`. Errores: `400`, `401` y `403`.
 
 ## 7. Transferir animales
 

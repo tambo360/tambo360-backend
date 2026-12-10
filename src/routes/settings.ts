@@ -9,8 +9,9 @@ const router = express.Router();
 router.use(authenticate);
 router.use(orgContext);
 router.use(requireOrgAccess);
-router.use(establecimientoRequireOrgAccess);
 router.use(estContext);
+router.use(establecimientoRequireOrgAccess);
+
 
 router.use((req, res, next) => {
     if (req.method === "GET") {
