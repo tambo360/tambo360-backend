@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "seed": "ts-node src/lib/seedProductos.ts",
     "seed:prueba": "ts-node src/lib/seedUsuarioPrueba.ts",
+    "seed:individual": "ts-node src/lib/seedTamboIndividual.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

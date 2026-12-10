@@ -91,6 +91,7 @@ La API queda en http://localhost:3000/api
 ```bash
 npm run seed          # carga los productos del sistema
 npm run seed:prueba   # crea un usuario de prueba con organización, establecimiento, lotes y costos
+npm run seed:individual  # agrega al usuario de prueba un tambo con seguimiento individual
 ```
 
 El usuario de prueba es `usuario.prueba@tambo360.test` / `Prueba123!` (o el que definas en `SEED_EMAIL` / `SEED_PASSWORD`).
