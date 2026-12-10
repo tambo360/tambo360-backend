@@ -70,8 +70,8 @@ Indica el canal de comercialización de la leche.
 
 | Valor | Uso |
 |---|---|
-| `USINA` | Venta a una usina. |
-| `COOPERTIVA` | Venta mediante una cooperativa. |
+| `INDUSTRIA` | Venta a la industria. |
+| `COOPERATIVA` | Venta mediante una cooperativa. |
 | `ELABORACION_PROPIA` | Procesamiento en elaboración propia. |
 | `VENTA_DIRECTA_MERCADO_LOCAL` | Venta directa en el mercado local. |
 
@@ -100,6 +100,9 @@ Indica el estado sanitario del animal.
 | `TRATAMIENTO` | Animal bajo tratamiento sanitario. |
 | `PREPARTO` | Animal en etapa previa al parto. |
 | `SANO` | Animal sin una condición sanitaria especial registrada. |
+| `PROBLEMA_PODAL` | Problema en patas o pezuñas (renguera). |
+| `PROBLEMA_UTERINO` | Problema reproductivo o uterino (por ejemplo, después del parto). |
+| `ENFERMEDAD_GENERAL` | Otra enfermedad. |
 
 ### `DestinoProduccion`
 Indica qué ocurre con la producción de leche.
@@ -212,11 +215,23 @@ Explica el motivo concreto de un movimiento.
 | `EGRESO_VENTA` | Egreso por venta. |
 | `EGRESO_DESCARTE` | Egreso por descarte. |
 | `EGRESO_MUERTE` | Egreso por muerte. |
-| `TRANSFERENCIA_BAJA_PRODUCCION` | Transferencia por baja producción. |
-| `TRANSFERENCIA_ALTA_PRODUCCION` | Transferencia por alta producción. |
-| `TRANSFERENCIA_SECADO` | Transferencia por secado. |
-| `TRANSFERENCIA_CAMBIO_ESTADO` | Transferencia por cambio de estado. |
-| `TRANSFERENCIA_OTRO` | Otro motivo de transferencia. |
+| `TRANSFERENCIA_SANITARIA` | Transferencia por un problema de salud. |
+| `TRANSFERENCIA_CICLO_PRODUCTIVO` | Transferencia por la etapa productiva (por ejemplo, de ordeñe a secas). |
+| `TRANSFERENCIA_RECUPERACION` | Vuelve al rodeo después de recuperarse. |
+
+### `CausaMovimientoAnimal`
+Detalle opcional del motivo, sobre todo en transferencias.
+
+| Valor | Uso |
+|---|---|
+| `MASTITIS` | Por mastitis. |
+| `PROBLEMA_PODAL` | Por problema en patas o pezuñas. |
+| `PROBLEMA_UTERINO` | Por problema uterino. |
+| `ENFERMEDAD_GENERAL` | Por otra enfermedad. |
+| `SECADA_PROGRAMADA` | Secado planificado antes del parto. |
+| `PARTO` | Por parto. |
+| `ABORTO` | Por aborto. |
+| `ALTA_MEDICA` | Terminó el tratamiento y vuelve. |
 
 ## Mermas y alertas
 
@@ -243,9 +258,9 @@ Indica la severidad de una alerta.
 
 | Valor | Uso |
 |---|---|
-| `bajo` | Riesgo o impacto bajo. |
-| `medio` | Riesgo o impacto medio. |
-| `alto` | Riesgo o impacto alto. |
+| `INFORMATIVA` | Para tener en cuenta, sin urgencia. |
+| `RELEVANTE` | Conviene revisarla. |
+| `CRITICA` | Requiere atención inmediata. |
 
 ## Tokens
 

@@ -6,7 +6,7 @@ Esta API maneja toda la autenticación y gestión de usuarios del sistema Tambo3
 ## Autenticación y Autorización
 - Los endpoints marcados con 🔒 requieren autenticación JWT
 - Los endpoints marcados con ⏱️ tienen rate limiting aplicado
-- Los tokens JWT se devuelven en el response y también se setean como cookies httpOnly
+- Los tokens JWT se devuelven en el response y también se setean como cookies httpOnly. Para autenticarse, el back lee solo la cookie `token`; el header `Authorization` no se usa
 
 ---
 
@@ -32,7 +32,7 @@ Esta API maneja toda la autenticación y gestión de usuarios del sistema Tambo3
 - Al menos una letra mayúscula
 - Al menos una letra minúscula
 - Al menos un número
-- Al menos un carácter especial (@$!%*?&)
+- Al menos un carácter especial (@$!%*?&.)
 
 #### Ejemplo de Request
 
@@ -48,17 +48,14 @@ Esta API maneja toda la autenticación y gestión de usuarios del sistema Tambo3
 
 ```json
 {
+  "statusCode": 201,
   "success": true,
-  "message": "Usuario registrado exitosamente",
-  "data": {
-    "idUsuario": "uuid",
-    "nombre": "Juan Pérez",
-    "correo": "juan@example.com",
-    "verificado": false,
-    "fechaCreacion": "2026-05-15T12:00:00.000Z"
-  }
+  "message": "Si el correo es válido, te enviamos un mail para continuar con el registro",
+  "data": null
 }
 ```
+
+> La respuesta es siempre la misma, aunque el correo ya esté registrado, para no revelar qué correos existen. Si el correo ya tenía una cuenta sin verificar, se reenvía el mail de verificación; si ya estaba verificada, se le manda un mail avisando que la cuenta existe, con links para iniciar sesión o recuperar la contraseña.
 
 ---
 
@@ -177,6 +174,8 @@ Esta API maneja toda la autenticación y gestión de usuarios del sistema Tambo3
 }
 ```
 
+> La respuesta es siempre la misma, aunque el correo no exista o ya esté verificado. En esos casos no se envía ningún mail.
+
 ---
 
 ### 5. Solicitar Restablecimiento de Contraseña
@@ -287,13 +286,13 @@ Esta API maneja toda la autenticación y gestión de usuarios del sistema Tambo3
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
+| `Cookie` | string | Cookie `token` con el JWT (la setea el login) |
 
 #### Ejemplo de Request
 
 ```bash
 GET /auth/me
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 ```
 
 #### Response (200 - OK)
@@ -325,13 +324,13 @@ Authorization: Bearer jwt_token_here
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
+| `Cookie` | string | Cookie `token` con el JWT (la setea el login) |
 
 #### Ejemplo de Request
 
 ```bash
 POST /auth/logout
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 ```
 
 #### Response (200 - OK)
@@ -356,10 +355,13 @@ Authorization: Bearer jwt_token_here
 | 400 | Correo es obligatorio |
 | 400 | Token es obligatorio |
 | 400 | Nueva contraseña es obligatoria |
-| 400 | Token de verificación inválido o expirado |
-| 400 | Token de restablecimiento inválido o expirado |
+| 400 | Token de verificación inválido |
+| 400 | Token de verificación expirado |
+| 400 | Token de recuperación inválido o expirado |
 | 400 | Errores de validación específicos (formato email, longitud, etc.) |
 | 401 | No autenticado |
+| 401 | Correo o contraseña incorrectos (login) |
+| 403 | El email no ha sido verificado (login) |
 | 404 | Usuario no encontrado |
 | 429 | Demasiadas solicitudes (rate limiting) |
 

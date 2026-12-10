@@ -2,9 +2,9 @@
 
 ## Descripción
 
-Esta API expone métricas e información para el dashboard de un establecimiento: costos directos por categoría, resumen del mes actual con variaciones, gráfico de producción, litros libres y gráfico de costos generales.
+Esta API expone métricas e información para el dashboard de un establecimiento: costos directos por categoría, resumen del mes actual con variaciones, gráfico de producción y gráfico de costos generales.
 
-Además, permite consultar el precio nacional de mercado de la leche por litro, obtenido desde la fuente oficial del Ministerio de Agricultura, Ganadería y Pesca (MAGyP) y almacenado en el sistema para su posterior consulta.
+El resumen del mes actual incluye también los litros libres y el precio nacional de mercado de la leche por litro, obtenido desde la fuente oficial del Ministerio de Agricultura, Ganadería y Pesca (MAGyP) y almacenado en el sistema. Antes eran endpoints separados (`/dashboard/litros-libres` y `/dashboard/precio-mercado`), que ya no existen.
 
 ## Autenticación y Autorización
 
@@ -18,13 +18,12 @@ Todos los endpoints del router pasan por los siguientes middlewares:
 
 Además, **`GET /dashboard/costos` exige rol de establecimiento `ADMIN` o `OWNER`** (`requireRoles`). Los demás endpoints no tienen restricción de rol adicional: basta con tener acceso al establecimiento.
 
-El endpoint `GET /dashboard/precio-mercado` utiliza los mismos middlewares generales del router. Aunque consulta un precio de alcance nacional, su acceso se encuentra sujeto a la autenticación y autorización correspondientes.
-
 ## Headers Requeridos
+
+El token JWT viaja en la cookie `token`, que el back setea al iniciar sesión. No se usa el header `Authorization`.
 
 | Header                 | Tipo          | Descripción                                   |
 | ---------------------- | ------------- | --------------------------------------------- |
-| `Authorization`        | string        | Token JWT de autenticación (`Bearer <token>`) |
 | `x-organizacion-id`    | string (UUID) | ID de la organización                         |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento                        |
 
@@ -55,9 +54,7 @@ Todas las respuestas exitosas siguen la estructura:
 | GET    | `/dashboard/costos`           | Costos directos por categoría del mes actual        | `ADMIN` / `OWNER`         |
 | GET    | `/dashboard/mes-actual`       | Resumen del mes actual y variación vs. mes anterior | Acceso al establecimiento |
 | GET    | `/dashboard/grafico`          | Serie mensual de producción por producto y métrica  | Acceso al establecimiento |
-| GET    | `/dashboard/litros-libres`    | Litros libres del mes actual                        | Acceso al establecimiento |
 | GET    | `/dashboard/costos-generales` | Gráfico de costos generales por período             | Acceso al establecimiento |
-| GET    | `/dashboard/precio-mercado`   | Precio nacional de mercado de la leche por litro    | Acceso al establecimiento |
 
 ---
 
@@ -77,7 +74,7 @@ No requiere body ni query params.
 
 ```bash
 GET /dashboard/costos
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```
@@ -129,7 +126,7 @@ No requiere body ni query params.
 
 ```bash
 GET /dashboard/mes-actual
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```
@@ -183,6 +180,8 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 | 400    | No se pudo determinar el establecimiento |
 | 401    | Usuario no autenticado                   |
 | 403    | Permisos insuficientes                   |
+| 400    | El establecimiento no tiene configurado el precio del litro de leche |
+| 503    | El precio nacional de mercado todavía no está disponible |
 
 ---
 
@@ -205,7 +204,7 @@ Devuelve la serie mensual del producto y la métrica solicitados. Abarca los 6 m
 
 ```bash
 GET /dashboard/grafico?producto=leches&metrica=cantidad
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```
@@ -247,7 +246,7 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 
 ---
 
-### 5. Gráfico de Costos Generales
+### 4. Gráfico de Costos Generales
 
 **Método:** `GET`  
 **Ruta:** `/dashboard/costos-generales`  
@@ -273,7 +272,7 @@ Comportamiento de cada período:
 
 ```bash
 GET /dashboard/costos-generales?periodo=6meses
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 ```

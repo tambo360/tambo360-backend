@@ -9,6 +9,19 @@
  * @swagger
  * /mermas/tipos:
  *   get:
+ *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
+ *         name: x-establecimiento-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *     summary: Obtener tipos de merma disponibles
  *     tags: [Mermas]
  *     security:
@@ -57,6 +70,12 @@
  *       - cookieAuth: []
  *     parameters:
  *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
  *         name: x-establecimiento-id
  *         required: true
  *         schema:
@@ -71,6 +90,7 @@
  *             type: object
  *             required:
  *               - id_lote
+ *               - fecha
  *               - tipoMerma
  *               - cantidad
  *             properties:
@@ -79,6 +99,10 @@
  *                 format: uuid
  *                 description: ID del lote al que pertenece la merma. Nombre de campo en snake_case (a diferencia del resto).
  *                 example: "d3e1c8e4-12a3-4bcd-9e0d-123456789abc"
+ *               fecha:
+ *                 type: string
+ *                 description: Fecha de la merma en formato dd/mm/aaaa. Tiene que estar entre hoy y 7 días anteriores (hora de Argentina).
+ *                 example: "09/12/2026"
  *               tipoMerma:
  *                 $ref: '#/components/schemas/TipoMerma'
  *               observaciones:
@@ -140,6 +164,12 @@
  *     security:
  *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: header
  *         name: x-establecimiento-id
  *         required: true
@@ -212,6 +242,12 @@
  *     security:
  *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: header
  *         name: x-establecimiento-id
  *         required: true
@@ -292,6 +328,12 @@
  *       - cookieAuth: []
  *     parameters:
  *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
  *         name: x-establecimiento-id
  *         required: true
  *         schema:
@@ -312,6 +354,10 @@
  *           schema:
  *             type: object
  *             properties:
+ *               fecha:
+ *                 type: string
+ *                 description: Nueva fecha de la merma (opcional) en formato dd/mm/aaaa. Tiene que estar entre hoy y 7 días anteriores (hora de Argentina).
+ *                 example: "09/12/2026"
  *               tipoMerma:
  *                 $ref: '#/components/schemas/TipoMerma'
  *               observaciones:
@@ -376,6 +422,12 @@
  *       - cookieAuth: []
  *     parameters:
  *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
  *         name: x-establecimiento-id
  *         required: true
  *         schema:
@@ -404,7 +456,8 @@
  *                   type: string
  *                   example: "Merma eliminada correctamente"
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  *       400:
  *         description: No se pudo determinar el establecimiento
  *       401:

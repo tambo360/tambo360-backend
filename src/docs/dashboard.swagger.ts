@@ -16,6 +16,12 @@
  *       - cookieAuth: []
  *     parameters:
  *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: header
  *         name: x-establecimiento-id
  *         required: true
  *         schema:
@@ -61,11 +67,17 @@
  * /dashboard/mes-actual:
  *   get:
  *     summary: Obtener resumen del mes actual
- *     description: Devuelve métricas de producción del mes actual y su variación respecto al mes anterior.
+ *     description: Devuelve los litros de leche, las mermas y los costos generales del mes actual, los litros libres y el precio de mercado, con la variación porcentual respecto al mes anterior. Desde diciembre reemplaza a los endpoints litros-libres y precio-mercado, que se cerraron.
  *     tags: [Dashboard]
  *     security:
  *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: header
  *         name: x-establecimiento-id
  *         required: true
@@ -93,30 +105,42 @@
  *                     actual:
  *                       type: object
  *                       properties:
- *                         leches:
+ *                         litros:
  *                           type: number
- *                           example: 1200
- *                         quesos:
- *                           type: number
- *                           example: 850
+ *                           description: Litros de los lotes de leche del mes
+ *                           example: 18500
  *                         mermas:
  *                           type: number
- *                           example: 35
+ *                           description: Suma de las mermas de todos los lotes del mes
+ *                           example: 420
  *                         costos:
  *                           type: number
- *                           example: 42000
+ *                           description: Suma de los costos generales del mes (no incluye costos directos)
+ *                           example: 1250000
+ *                         litrosLibres:
+ *                           type: number
+ *                           description: Litros producidos menos los litros necesarios para cubrir los costos al precio por litro del establecimiento
+ *                           example: 12000
+ *                         precioMercado:
+ *                           type: object
+ *                           properties:
+ *                             precio:
+ *                               type: number
+ *                               example: 520.5
+ *                             mes:
+ *                               type: integer
+ *                               example: 11
+ *                             anio:
+ *                               type: integer
+ *                               example: 2026
  *                     variaciones:
  *                       type: object
  *                       description: Variación porcentual respecto al mes anterior. null cuando no hay datos del mes anterior para comparar.
  *                       properties:
- *                         leches:
+ *                         litros:
  *                           type: number
  *                           nullable: true
  *                           example: 12.5
- *                         quesos:
- *                           type: number
- *                           nullable: true
- *                           example: -5.2
  *                         mermas:
  *                           type: number
  *                           nullable: true
@@ -125,11 +149,19 @@
  *                           type: number
  *                           nullable: true
  *                           example: 8.7
+ *                         precioMercado:
+ *                           type: number
+ *                           nullable: true
+ *                           description: Variación del precio de mercado respecto del período anterior
+ *                           example: 2.35
  *                     mesPrevio:
  *                       type: string
- *                       example: "Febrero"
+ *                       example: "Noviembre"
+ *                 success:
+ *                   type: boolean
+ *                   example: true
  *       400:
- *         description: No se pudo determinar el establecimiento
+ *         description: No se pudo determinar el establecimiento, o el establecimiento no tiene configurado el precio del litro de leche
  *         content:
  *           application/json:
  *             schema:
@@ -142,7 +174,8 @@
  *                   type: string
  *                   example: "No se pudo determinar el establecimiento"
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -157,7 +190,10 @@
  *                   type: string
  *                   example: "Usuario no autenticado"
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
+ *       503:
+ *         description: El precio nacional de mercado todavía no está disponible (por ejemplo, si el cron de precio de mercado nunca corrió)
  */
 
 /**
@@ -170,6 +206,12 @@
  *     security:
  *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: header
  *         name: x-establecimiento-id
  *         required: true
@@ -242,7 +284,8 @@
  *                   type: string
  *                   example: "Producto o métrica no válidos"
  *                 data:
- *                   type: null
+ *                   type: object
+ *                   nullable: true
  *       401:
  *         description: Usuario no autenticado
  *         content:
@@ -257,81 +300,8 @@
  *                   type: string
  *                   example: "Usuario no autenticado"
  *                 data:
- *                   type: null
- */
-
-
-/**
- * @swagger
- * /dashboard/litros-libres:
- *   get:
- *     summary: Calcular litros libres del mes actual
- *     description: >
- *       Calcula los litros libres del establecimiento para el mes actual,
- *       considerando la producción de leche registrada en litros, el precio
- *       actual por litro configurado y los costos generales del período.
- *       No incluye producción expresada en kilogramos ni costos directos.
- *     tags: [Dashboard]
- *     security:
- *       - cookieAuth: []
- *     parameters:
- *       - in: header
- *         name: x-establecimiento-id
- *         required: true
- *         schema:
- *           type: string
- *           format: uuid
- *         description: ID del establecimiento sobre el que se consulta.
- *     responses:
- *       200:
- *         description: Litros libres calculados correctamente
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 200
- *                 message:
- *                   type: string
- *                   example: "Litros Libres calculados correctamente"
- *                 data:
  *                   type: object
- *                   properties:
- *                     periodo:
- *                       type: object
- *                       properties:
- *                         fechaInicio:
- *                           type: string
- *                           format: date-time
- *                           example: "2026-10-01T00:00:00.000Z"
- *                         fechaFin:
- *                           type: string
- *                           format: date-time
- *                           example: "2026-10-31T23:59:59.999Z"
- *                     litrosProducidos:
- *                       type: number
- *                       description: Total de leche producida en litros durante el período.
- *                       example: 12000
- *                     precioLitro:
- *                       type: number
- *                       description: Precio actual por litro obtenido de la configuración del establecimiento.
- *                       example: 500
- *                     costosGenerales:
- *                       type: number
- *                       description: Total de costos generales registrados durante el período.
- *                       example: 1500000
- *                     litrosLibres:
- *                       type: number
- *                       description: Litros libres resultantes del cálculo.
- *                       example: 9000
- *       400:
- *         description: No se pudo determinar el establecimiento o falta configurar el precio por litro.
- *       401:
- *         description: Usuario no autenticado
- *       403:
- *         description: Usuario sin permisos para consultar el establecimiento
+ *                   nullable: true
  */
 
 
@@ -348,6 +318,12 @@
  *     security:
  *       - cookieAuth: []
  *     parameters:
+ *       - in: header
+ *         name: x-organizacion-id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
  *       - in: header
  *         name: x-establecimiento-id
  *         required: true
@@ -433,66 +409,4 @@
  *         description: Usuario no autenticado
  *       403:
  *         description: Usuario sin permisos para consultar el establecimiento
- */
-
-/**
- * @swagger
- * /dashboard/precio-mercado:
- *   get:
- *     summary: Obtener el precio nacional de mercado de la leche
- *     description: >
- *       Devuelve el último precio nacional por litro publicado por el
- *       Ministerio de Agricultura, Ganadería y Pesca (MAGyP) y almacenado
- *       en el sistema. El precio se actualiza automáticamente mediante
- *       una tarea CRON mensual. Este endpoint no modifica el precio
- *       configurado por cada establecimiento.
- *     tags: [Dashboard]
- *     security:
- *       - cookieAuth: []
- *     responses:
- *       200:
- *         description: Precio nacional de mercado obtenido correctamente
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 statusCode:
- *                   type: integer
- *                   example: 200
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 message:
- *                   type: string
- *                   example: "Precio nacional de mercado obtenido correctamente"
- *                 data:
- *                   type: object
- *                   properties:
- *                     precioLitro:
- *                       type: number
- *                       description: Último precio nacional publicado por litro, expresado en pesos argentinos.
- *                       example: 500.16
- *                     mes:
- *                       type: integer
- *                       description: Mes correspondiente al precio publicado.
- *                       example: 9
- *                     anio:
- *                       type: integer
- *                       description: Año correspondiente al precio publicado.
- *                       example: 2026
- *                     variacion:
- *                       type: number
- *                       nullable: true
- *                       description: Variación porcentual respecto del precio del período anterior. Es positivo si aumentó, negativo si disminuyó y cero si se mantuvo. Es null cuando no existe un precio anterior válido.
- *                       example: 2.49
- *                     ultimaConsulta:
- *                       type: string
- *                       format: date-time
- *                       description: Fecha y hora de la última consulta exitosa a la fuente oficial.
- *                       example: "2026-10-01T09:00:00.000Z"
- *       401:
- *         description: Usuario no autenticado
- *       503:
- *         description: El precio nacional de mercado todavía no está disponible.
  */

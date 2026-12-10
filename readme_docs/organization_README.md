@@ -4,13 +4,12 @@
 Esta API permite gestionar organizaciones dentro del sistema. Requiere autenticación para todos los endpoints.
 
 ## Autenticación
-Todos los endpoints requieren un token de autenticación válido en el header `Authorization`.
+Todos los endpoints requieren un token de autenticación válido. El token JWT viaja en la cookie `token`, que el back setea al iniciar sesión. No se usa el header `Authorization`.
 
 ## Headers Requeridos
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización | (requerido para `/organizacion/invitacion`)
 
 ---
@@ -62,6 +61,7 @@ La organizacion y el establecimiento se crean como uno solo con este endpoint.
 |--------|---------|
 | 400 | Datos inválidos |
 | 401 | Usuario no autenticado |
+| 409 | Este usuario ya cuenta con una organización creada |
 
 ---
 
@@ -149,7 +149,6 @@ No requiere body. El `userId` se obtiene del token de autenticación.
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 
 #### Request Body
@@ -204,10 +203,9 @@ Solo usuarios con rol `ORG_OWNER` pueden enviar invitaciones.
 
 | Valor | Descripción |
 |-------|-------------|
-| `duenio` | Owner/Propietario de la organización |
-| `cooperativa` | Miembro cooperativa |
-| `administrador` | Administrador de la organización |
-| `miembro` | Miembro regular |
+| `ORG_OWNER` | Owner/Propietario de la organización |
+| `ORG_ADMIN` | Administrador de la organización |
+| `MEMBER` | Miembro regular |
 
 ---
 
@@ -215,4 +213,5 @@ Solo usuarios con rol `ORG_OWNER` pueden enviar invitaciones.
 
 - Todos los endpoints requieren autenticación mediante JWT
 - El `userId` se extrae automáticamente del token de autenticación
+- Un usuario solo puede crear una organización; si ya tiene una, el back responde 409
 - Las respuestas siguen el formato estándar `ApiResponse`

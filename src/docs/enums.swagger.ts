@@ -1,12 +1,5 @@
 /**
  * @swagger
- * tags:
- *   - name: Enums
- *     description: Catálogo de valores enumerados utilizados por la API Tambo360
- */
-
-/**
- * @swagger
  * components:
  *   schemas:
  *     Unidad:
@@ -51,7 +44,7 @@
  *       description: Método de ordeñe del establecimiento.
  *     VentaLeche:
  *       type: string
- *       enum: [USINA, COOPERTIVA, ELABORACION_PROPIA, VENTA_DIRECTA_MERCADO_LOCAL]
+ *       enum: [INDUSTRIA, COOPERATIVA, ELABORACION_PROPIA, VENTA_DIRECTA_MERCADO_LOCAL]
  *       description: Canal o modalidad de venta de leche.
  *     GeneroAnimal:
  *       type: string

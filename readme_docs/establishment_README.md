@@ -10,9 +10,10 @@ Esta API permite gestionar establecimientos dentro de una organización. Requier
 
 ## Headers Requeridos
 
+El token JWT viaja en la cookie `token`, que el back setea al iniciar sesión. No se usa el header `Authorization`.
+
 | Header | Tipo | Descripción | Endpoints que lo usan |
 |--------|------|-------------|----------------------|
-| `Authorization` | string | Token JWT de autenticación | Todos |
 | `x-organizacion-id` | string (UUID) | ID de la organización | Todos (vía `orgContext`) |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento | `/establecimiento/cuestionario/*`, `/establecimiento/invitacion` (vía `estContext`) |
 
@@ -250,7 +251,7 @@ Solo pueden registrar el cuestionario:
 | `tipoOrdenie` | enum | Sí | Tipo de ordeñe (`balde`, `linea`, `espina_de_pescado`, `rotativo`, `manual`, `otro`) |
 | `promDEL` | number | Sí | Promedio de días en leche (DEL), mayor que 0 |
 | `promLitros` | number | Sí | Promedio de litros por día (positivo) |
-| `ventaLeche` | enum | Sí | Tipo de venta de leche (`USINA`, `COOPERTIVA`, `ELABORACION_PROPIA`, `VENTA_DIRECTA_MERCADO_LOCAL`) |
+| `ventaLeche` | enum | Sí | Tipo de venta de leche (`INDUSTRIA`, `COOPERATIVA`, `ELABORACION_PROPIA`, `VENTA_DIRECTA_MERCADO_LOCAL`) |
 | `precioLitro` | number | Sí | Precio por litro, mayor que 0 |
 | `rodeos` | array | Sí si `TipoSeguimiento = RODEO` o `RODEO_UNICO` | Rodeos por tipo de producción |
 | `rodeos[].tipoRodeo` | enum | Sí | `ALTA_PRODUCCION`, `BAJA_PRODUCCION`, `VACAS_SECAS`, `UNICO_ORDENIE` o `UNICO_SECA` |
@@ -290,7 +291,7 @@ Solo pueden registrar el cuestionario:
   "tipoOrdenie": "linea",
   "promDEL": 120,
   "promLitros": 25.5,
-  "ventaLeche": "USINA",
+  "ventaLeche": "INDUSTRIA",
   "precioLitro": 42.5,
   "rodeos": [
     {
@@ -332,7 +333,7 @@ Solo pueden registrar el cuestionario:
   "tipoOrdenie": "linea",
   "promDEL": 120,
   "promLitros": 25.5,
-  "ventaLeche": "USINA",
+  "ventaLeche": "INDUSTRIA",
   "precioLitro": 42.5,
   "rodeos": [
     {
@@ -367,7 +368,7 @@ Solo pueden registrar el cuestionario:
   "tipoOrdenie": "linea",
   "promDEL": 120,
   "promLitros": 25.5,
-  "ventaLeche": "USINA",
+  "ventaLeche": "INDUSTRIA",
   "precioLitro": 42.5,
   "animales": [
     {
@@ -503,7 +504,6 @@ Solo usuarios con rol `duenio` o `administrador` del establecimiento pueden obte
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento |
 
@@ -566,7 +566,6 @@ Solo usuarios con rol `OWNER` del establecimiento pueden enviar invitaciones.
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento |
 
@@ -615,7 +614,6 @@ Solo usuarios con rol `OWNER` del establecimiento pueden obtener las invitacione
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento |
 
@@ -666,7 +664,6 @@ Solo usuarios con rol `OWNER` o `ADMIN` del establecimiento pueden eliminar invi
 
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 | `x-establecimiento-id` | string (UUID) | ID del establecimiento |
 
@@ -726,6 +723,8 @@ Solo usuarios con acceso al establecimiento pueden obtener sus rodeos.
 | `ALTA_PRODUCCION` | Rodeo de vacas de alta producción |
 | `BAJA_PRODUCCION` | Rodeo de vacas de baja producción |
 | `VACAS_SECAS` | Rodeo de vacas secas/no productivas |
+| `UNICO_ORDENIE` | Rodeo de ordeñe para seguimiento `RODEO_UNICO` |
+| `UNICO_SECA` | Rodeo de vacas secas para seguimiento `RODEO_UNICO` |
 
 ### TipoOrdenie
 
@@ -742,18 +741,18 @@ Solo usuarios con acceso al establecimiento pueden obtener sus rodeos.
 
 | Valor | Descripción |
 |-------|-------------|
-| `usina` | Venta a usina |
-| `fabrica_propia` | Venta con fábrica propia |
-| `cooperativa` | Venta a cooperativa |
-| `varios` | Varias opciones de venta |
+| `INDUSTRIA` | Venta a la industria |
+| `COOPERATIVA` | Venta a cooperativa |
+| `ELABORACION_PROPIA` | Elaboración propia de productos |
+| `VENTA_DIRECTA_MERCADO_LOCAL` | Venta directa en el mercado local |
 
 ### RolEstablecimiento
 
 | Valor | Descripción |
 |-------|-------------|
-| `duenio` | Owner/Propietario del establecimiento |
-| `administrador` | Administrador del establecimiento |
-| `miembro` | Miembro del establecimiento |
+| `OWNER` | Owner/Propietario del establecimiento |
+| `ADMIN` | Administrador del establecimiento |
+| `EMPLOYEE` | Empleado del establecimiento |
 
 ---
 

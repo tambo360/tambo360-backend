@@ -10,9 +10,10 @@ Esta API permite consultar la lista de productos disponibles en el sistema.
 
 ## Headers Requeridos
 
+El token JWT viaja en la cookie `token`, que el back setea al iniciar sesión. No se usa el header `Authorization`.
+
 | Header | Tipo | Descripción |
 |--------|------|-------------|
-| `Authorization` | string | Token JWT de autenticación |
 | `x-organizacion-id` | string (UUID) | ID de la organización |
 
 ---
@@ -32,7 +33,7 @@ No requiere parámetros ni body.
 
 ```bash
 GET /productos
-Authorization: Bearer jwt_token_here
+Cookie: token=jwt_token_here
 x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 ```
 
@@ -45,13 +46,19 @@ x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
   "data": [
     {
       "idProducto": "550e8400-e29b-41d4-a716-446655440000",
-      "nombre": "Producto 1",
-      "categoria": "Categoría A"
+      "nombre": "Leche Entera",
+      "categoria": "leches",
+      "esSistema": true,
+      "idOrganizacion": null,
+      "nombreNormalizado": "leche entera"
     },
     {
       "idProducto": "550e8400-e29b-41d4-a716-446655440001",
-      "nombre": "Producto 2",
-      "categoria": "Categoría B"
+      "nombre": "Queso Gouda",
+      "categoria": "quesos",
+      "esSistema": true,
+      "idOrganizacion": null,
+      "nombreNormalizado": "queso gouda"
     }
   ]
 }
@@ -69,5 +76,6 @@ x-organizacion-id: 550e8400-e29b-41d4-a716-446655440000
 
 ## Notas
 
-- Retorna solo los productos asociados a la organización del usuario
+- Retorna los productos del sistema (`esSistema: true`, comunes a todos) más los productos propios de la organización del usuario
+- `categoria` puede ser `quesos`, `leches`, `yogures` u `otros`
 - Las respuestas siguen el formato estándar `ApiResponse`
