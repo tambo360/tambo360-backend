@@ -12,7 +12,8 @@ export const crearMermaSchema = z.object({
         .refine((val) => {
             const hoy = dayjs().tz(ZONA_ARG).startOf("day");
 
-            const fecha = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            // Parsear el string directamente en la zona horaria de Argentina
+            const fecha = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             if (!fecha.isValid()) return false;
 
@@ -23,7 +24,8 @@ export const crearMermaSchema = z.object({
         .transform((val) => {
             const ahoraArgentina = dayjs().tz(ZONA_ARG);
 
-            const fechaBase = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            // Aplicar la misma zona horaria en el transform
+            const fechaBase = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             return fechaBase
                 .hour(ahoraArgentina.hour())
@@ -43,7 +45,8 @@ export const actualizarMermaSchema = z.object({
         .refine((val) => {
             const hoy = dayjs().tz(ZONA_ARG).startOf("day");
 
-            const fecha = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            // Parsear el string directamente en la zona horaria de Argentina
+            const fecha = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             if (!fecha.isValid()) return false;
 
@@ -54,7 +57,8 @@ export const actualizarMermaSchema = z.object({
         .transform((val) => {
             const ahoraArgentina = dayjs().tz(ZONA_ARG);
 
-            const fechaBase = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            // Aplicar la misma zona horaria en el transform
+            const fechaBase = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             return fechaBase
                 .hour(ahoraArgentina.hour())
