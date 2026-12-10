@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 import timezone from "dayjs/plugin/timezone.js";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
-import { Unidad, TipoDestino, TipoSeguimiento, DestinoProduccion, EstadoSanitarioAnimal } from "@prisma/client";
+import { Unidad, TipoSeguimiento, DestinoProduccion, EstadoSanitarioAnimal, VentaLeche } from "@prisma/client";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -20,7 +20,7 @@ const baseLoteSchema = z.object({
             message: "La temperatura del tanque es obligatoria",
         })
         .positive("La temperatura del tanque debe ser mayor a 0").optional(),
-    destino: z.enum(TipoDestino, "Destino inválido"),
+    destino: z.enum(VentaLeche, "Destino inválido"),
     idProducto: z
         .string()
         .uuid("Debe seleccionar un producto válido"),
@@ -30,7 +30,7 @@ const baseLoteSchema = z.object({
         .refine((val) => {
             const hoy = dayjs().tz(ZONA_ARG).startOf("day");
 
-            const fecha = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            const fecha = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             if (!fecha.isValid()) return false;
 
@@ -41,7 +41,7 @@ const baseLoteSchema = z.object({
         .transform((val) => {
             const ahoraArgentina = dayjs().tz(ZONA_ARG);
 
-            const fechaBase = dayjs(val, "DD/MM/YYYY", true).startOf("day");
+            const fechaBase = dayjs.tz(val, "DD/MM/YYYY", ZONA_ARG).startOf("day");
 
             return fechaBase
                 .hour(ahoraArgentina.hour())
@@ -52,18 +52,7 @@ const baseLoteSchema = z.object({
     estado: z.boolean().optional(),
     unidad: z.enum(Unidad, "Unidad de medida inválida"),
     cantBajadas: z.number("La cantidad de bajadas es obligatoria").int("La cantidad de bajadas debe ser un número entero").positive("La cantidad de bajadas debe ser mayor a 0").max(100, "La cantidad de bajadas no puede superar 100")
-}).refine(
-  (data) => {
-    if (data.destino === "TANQUE_FRIO") {
-      return data.tempTanque !== undefined && data.tempTanque !== null;
-    }
-    return true;
-  },
-  {
-    message: "La temperatura del tanque es obligatoria cuando el destino es tanque de frio",
-    path: ["tempTanque"]
-  }
-);
+})
 
 // Estructura de un lote con seguimiento por rodeo + Estructura base
 const loteRodeoSchema = baseLoteSchema.extend({
@@ -137,20 +126,9 @@ const baseEditarLoteSchema = z.object({
     tempTanque: z.coerce
         .number()
         .positive("La temperatura del tanque debe ser mayor a 0").optional(),
-    destino: z.enum(TipoDestino, "Destino inválido"),
+    destino: z.enum(VentaLeche, "Destino inválido"),
     cantBajadas: z.number("La cantidad de bajadas es obligatoria").int("La cantidad de bajadas debe ser un número entero").positive("La cantidad de bajadas debe ser mayor a 0").max(100, "La cantidad de bajadas no puede superar 100"),
-}).refine(
-  (data) => {
-    if (data.destino === "TANQUE_FRIO") {
-      return data.tempTanque !== undefined && data.tempTanque !== null;
-    }
-    return true;
-  },
-  {
-    message: "La temperatura del tanque es obligatoria cuando el destino es tanque de frio",
-    path: ["tempTanque"]
-  }
-);
+})
 
 const editarLoteRodeoSchema = baseEditarLoteSchema.extend({
     tipoSeguimiento: z.enum([TipoSeguimiento.RODEO, TipoSeguimiento.RODEO_UNICO], "Tipo de seguimiento inválido"),

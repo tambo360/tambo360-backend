@@ -8,9 +8,9 @@ import {
     EstadoSanitarioAnimal,
     RolEstablecimiento,
     RolOrganizacion,
-    TipoDestino,
     TipoSeguimiento,
     Unidad,
+    VentaLeche,
 } from "@prisma/client";
 
 const EMAIL = process.env.SEED_EMAIL ?? "usuario.prueba@tambo360.test";
@@ -145,7 +145,7 @@ async function main() {
                 idEstablecimiento,
                 cantidad: total,
                 unidad: Unidad.litros,
-                destino: TipoDestino.TANQUE_FRIO,
+                destino: VentaLeche.ELABORACION_PROPIA,
                 cantBajadas: 2,
                 cantAnimales: litrosDelLote.length,
                 estado: true,

@@ -230,3 +230,31 @@ export const completarLote = async (req: Request, res: Response, next: NextFunct
 };
 
 
+export const getDestinoLoteFormData = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const idEstablecimiento = req.estAccess?.idEstablecimiento;
+
+        if (!idEstablecimiento) {
+            throw new AppError(
+                "No se pudo determinar el establecimiento",
+                400
+            );
+        }
+
+        const formData = LoteService.getDestinoLoteFormData();
+
+        return res
+            .status(200)
+            .json(
+                ApiResponse.success(
+                    formData,
+                    "Formdata obtenido correctamente"
+                )
+            );
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+

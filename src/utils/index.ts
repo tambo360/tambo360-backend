@@ -1,4 +1,4 @@
-import { MotivoMovimientoAnimal, Razas, TipoMerma, TipoRodeo, CausaMovimientoAnimal, EstadoSanitarioAnimal, CategoriaAnimal, TipoMovimientoAnimal, TipoCostoGeneral } from "@prisma/client";
+import { MotivoMovimientoAnimal, Razas, TipoMerma, TipoRodeo, CausaMovimientoAnimal, EstadoSanitarioAnimal, CategoriaAnimal, TipoMovimientoAnimal, TipoCostoGeneral, VentaLeche } from "@prisma/client";
 import { MotivoMovimientoAnimalTransferencia } from "../types";
 
 export const formatDate = (date: Date): string => {
@@ -312,4 +312,24 @@ export const TipoCostoGeneralMetaData: Record<TipoCostoGeneral, { label: string,
     [TipoCostoGeneral.VETERINARIO]: { label: 'Veterinario', value: TipoCostoGeneral.VETERINARIO },
     [TipoCostoGeneral.INMUEBLE]: { label: 'Inmueble', value: TipoCostoGeneral.INMUEBLE },
     [TipoCostoGeneral.OTRO]: { label: 'Otro', value: TipoCostoGeneral.OTRO },
+};
+
+
+export const VentaLecheMetaData: Record<VentaLeche, { label: string; value: VentaLeche }> = {
+    [VentaLeche.INDUSTRIA]: {
+        label: 'Industria',
+        value: VentaLeche.INDUSTRIA,
+    },
+    [VentaLeche.COOPERATIVA]: {
+        label: 'Cooperativa',
+        value: VentaLeche.COOPERATIVA,
+    },
+    [VentaLeche.ELABORACION_PROPIA]: {
+        label: 'Elaboración propia',
+        value: VentaLeche.ELABORACION_PROPIA,
+    },
+    [VentaLeche.VENTA_DIRECTA_MERCADO_LOCAL]: {
+        label: 'Venta directa mercado local',
+        value: VentaLeche.VENTA_DIRECTA_MERCADO_LOCAL,
+    },
 };

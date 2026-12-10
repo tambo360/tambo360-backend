@@ -4,8 +4,8 @@ import { CrearLoteDTO, CrearLoteIndividualDTO, CrearLoteRodeoDTO, EditarLoteDTO,
 import EstablishmentService from "./establishmentsService";
 import { Prisma, TipoSeguimiento } from "@prisma/client";
 //import { TamboEngineService } from "./tamboEngineService";
-import { obtenerTurno } from "../utils";
-import  IALoteService from "../module/ia/services/ia-lote.service";
+import { obtenerTurno, VentaLecheMetaData } from "../utils";
+import IALoteService from "../module/ia/services/ia-lote.service";
 
 
 export class LoteService {
@@ -709,6 +709,13 @@ export class LoteService {
             }
         }
 
+    }
+
+    getDestinoLoteFormData() {
+
+        const categorias = Object.values(VentaLecheMetaData);
+
+        return { categorias };
     }
 
 

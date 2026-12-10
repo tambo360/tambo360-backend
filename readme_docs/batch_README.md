@@ -583,6 +583,42 @@ x-establecimiento-id: 550e8400-e29b-41d4-a716-446655440001
 
 ---
 
+
+## 7. Obtener categorias de destino (VentaLeche) para el select
+
+**Método:** `GET`  
+**Ruta:** `/api/lote/destino/form-data`
+
+
+### Response `200`
+
+```json
+{
+    "statusCode": 200,
+    "message": "Formdata obtenido correctamente",
+    "data": {
+        "categorias": [
+            {
+                "label": "Industria",
+                "value": "INDUSTRIA"
+            },
+            {
+                "label": "Cooperativa",
+                "value": "COOPERATIVA"
+            },
+            {
+                "label": "Elaboración propia",
+                "value": "ELABORACION_PROPIA"
+            },
+            {
+                "label": "Venta directa mercado local",
+                "value": "VENTA_DIRECTA_MERCADO_LOCAL"
+            }
+        ]
+    },
+    "success": true
+}
+```
 ## Notas
 
 - La fecha de producción debe estar en formato `dd/mm/aaaa`

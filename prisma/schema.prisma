@@ -450,7 +450,7 @@ model LoteProduccion {
   unidad                   Unidad
   idEstablecimiento        String
   estado                   Boolean                  @default(false)
-  destino                  TipoDestino
+  destino                  VentaLeche
   cantBajadas              Int
   tempTanque               Decimal?                 @db.Decimal(13, 2)
   cantAnimales             Int
@@ -565,7 +565,6 @@ enum CategoriaCostoResumen {
   INMUEBLE
   OTRO
 }
-
 
 model AiAnalysisEvent {
   idEventoIA        String         @id @default(uuid(7))
@@ -737,5 +736,6 @@ model PrecioMercado {
   fuente            String
   creadoEn          DateTime @default(now())
   actualizadoEn     DateTime @updatedAt
-   @@unique([mes, anio])
+
+  @@unique([mes, anio])
 }
