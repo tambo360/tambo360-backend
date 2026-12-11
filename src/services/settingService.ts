@@ -364,6 +364,8 @@ class SettingService {
                 usuarioId: userId,
                 idConfiguracion: idConfiguracion,
                 cantidad: 1,
+                categoriaOrigen: body.origen,
+                categoriaDestino: body.destino,
                 motivo: body.motivo,
                 causa: body.causa,
                 retorno: body.retorno,
@@ -641,7 +643,7 @@ class SettingService {
 
     async obtenerMovimientos(idEstablecimiento: string) {
         const est = await EstablishmentsService.obtenerEstablecimiento(idEstablecimiento)
-
+        const tipoSeguimiento = est.configuracions[0].tipoSeguimiento;
         const movimientos = await prisma.movimientoAnimal.findMany({
             where: {
                 idConfiguracion: est.configuracions[0].idConfiguracion
@@ -652,6 +654,8 @@ class SettingService {
                 motivo: true,
                 rodeoOrigen: true,
                 rodeoDestino: true,
+                categoriaOrigen: true,
+                categoriaDestino: true,
                 cantidad: true,
                 observacion: true,
                 usuarioId: true,
@@ -680,12 +684,45 @@ class SettingService {
             }
         })
 
-        const res = movimientos.map(m => ({
-            ...m,
-            motivo: normalizarMotivo(m.motivo),
-            fechaCreacion: formatDate(m.fechaCreacion)
-        }))
-        return res
+        switch (tipoSeguimiento) {
+            case TipoSeguimiento.RODEO_UNICO:
+            case TipoSeguimiento.RODEO:
+                return movimientos.map((m) => ({
+                    idMovimiento: m.idMovimiento,
+                    tipo: m.tipo,
+                    cantidad: m.cantidad,
+                    observacion: m.observacion,
+                    usuarioId: m.usuarioId,
+                    usuario: m.usuario,
+                    retorno: m.retorno,
+                    causa: m.causa,
+                    origen: m.rodeoOrigen,
+                    destino: m.rodeoDestino,
+                    motivo: normalizarMotivo(m.motivo),
+                    fechaCreacion: formatDate(m.fechaCreacion),
+                    detalles: m.detalles,
+                }));
+
+            case TipoSeguimiento.INDIVIDUAL:
+                return movimientos.map((m) => ({
+                    idMovimiento: m.idMovimiento,
+                    tipo: m.tipo,
+                    cantidad: m.cantidad,
+                    observacion: m.observacion,
+                    usuarioId: m.usuarioId,
+                    usuario: m.usuario,
+                    retorno: m.retorno,
+                    causa: m.causa,
+                    origen: m.categoriaOrigen,
+                    destino: m.categoriaDestino,
+                    motivo: normalizarMotivo(m.motivo),
+                    fechaCreacion: formatDate(m.fechaCreacion),
+                    detalles: m.detalles,
+                }));
+
+            default:
+                return [];
+        }
     }
 
     async obtenerAltaFormData(idEstablecimiento: string) {
