@@ -340,16 +340,18 @@ model EstablecimientoProducto {
 }
 
 model Rodeo {
-  idRodeo          String            @id @default(uuid(7))
-  idConfiguracion  String
-  tipoRodeo        TipoRodeo
-  cantVacas        Int
-  costoRacion      Decimal           @db.Decimal(13, 2)
-  animals          Animal[]
-  loteProduccions  LoteProduccion[]
-  configuracion    configuracion     @relation(fields: [idConfiguracion], references: [idConfiguracion])
-  razas            Raza[]
-  produccionRodeos ProduccionRodeo[]
+  idRodeo                  String             @id @default(uuid(7))
+  idConfiguracion          String
+  tipoRodeo                TipoRodeo
+  cantVacas                Int
+  costoRacion              Decimal            @db.Decimal(13, 2)
+  animals                  Animal[]
+  loteProduccions          LoteProduccion[]
+  configuracion            configuracion      @relation(fields: [idConfiguracion], references: [idConfiguracion])
+  razas                    Raza[]
+  produccionRodeos         ProduccionRodeo[]
+  movimientoAnimalsOrigen  MovimientoAnimal[] @relation("RodeoOrigen")
+  movimientoAnimalsDestino MovimientoAnimal[] @relation("RodeoDestino")
 
   @@unique([idConfiguracion, tipoRodeo])
 }
@@ -383,6 +385,8 @@ model MovimientoAnimal {
   retorno          DateTime?
   configuracion    configuracion             @relation(fields: [idConfiguracion], references: [idConfiguracion])
   usuario          Usuario?                  @relation(fields: [usuarioId], references: [idUsuario])
+  origenRodeo      Rodeo?                    @relation("RodeoOrigen", fields: [rodeoOrigen], references: [idRodeo])
+  destinoRodeo     Rodeo?                    @relation("RodeoDestino", fields: [rodeoDestino], references: [idRodeo])
   detalles         MovimientoAnimalDetalle[]
 }
 

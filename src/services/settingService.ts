@@ -680,7 +680,9 @@ class SettingService {
                     select: {
                         nombre: true
                     }
-                }
+                },
+                origenRodeo: true,
+                destinoRodeo: true
             }
         })
 
@@ -696,8 +698,8 @@ class SettingService {
                     usuario: m.usuario,
                     retorno: m.retorno,
                     causa: m.causa,
-                    origen: m.rodeoOrigen,
-                    destino: m.rodeoDestino,
+                    origen: m.origenRodeo ? TipoRodeoMetaData[m.origenRodeo.tipoRodeo].label : null,
+                    destino: m.destinoRodeo ? TipoRodeoMetaData[m.destinoRodeo.tipoRodeo].label : null,
                     motivo: normalizarMotivo(m.motivo),
                     fechaCreacion: formatDate(m.fechaCreacion),
                     detalles: m.detalles,
