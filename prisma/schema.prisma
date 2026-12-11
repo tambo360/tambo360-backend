@@ -374,6 +374,7 @@ model MovimientoAnimal {
   tipo             TipoMovimientoAnimal
   motivo           MotivoMovimientoAnimal
   causa            CausaMovimientoAnimal?
+  estado           EstadoSanitarioAnimal?
   rodeoOrigen      String?
   rodeoDestino     String?
   categoriaOrigen  CategoriaAnimal?
