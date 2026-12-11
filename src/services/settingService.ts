@@ -21,6 +21,10 @@ class SettingService {
             throw new AppError("Rodeo de destino no encontrado", 404);
         }
 
+        if(rodeoDestino.tipoRodeo !== body.tipoRodeo) {
+            throw new AppError("El tipo de rodeo de destino no coincide con el tipo de rodeo enviado", 400);
+        }
+
         const cantAnimales = body.razas.reduce((acc, raza) => acc + raza.cantVacas, 0);
 
         const nuevoRodeoDestino = await tx.rodeo.update({
@@ -64,6 +68,7 @@ class SettingService {
                 usuarioId: userId,
                 idConfiguracion: idConfiguracion,
                 rodeoDestino: body.destino,
+                estado: body.estado,
                 cantidad: cantAnimales,
                 motivo: body.motivo,
                 observacion: body.observacion,
@@ -92,6 +97,7 @@ class SettingService {
                 usuarioId: userId,
                 idConfiguracion: idConfiguracion,
                 cantidad: body.animales.length,
+                estado: body.animales[0].estado,
                 motivo: body.motivo,
                 observacion: body.observacion,
                 tipo: TipoMovimientoAnimal.INGRESO,
@@ -758,7 +764,10 @@ class SettingService {
                         )),
                         razas: Object.values(Razas).map(r => (
                             RazasMetaData[r]
-                        ))
+                        )),
+                        EstadoSanitarios: Object.values(EstadoSanitarioAnimal).map(e => (
+                            EstadoSanitarioAnimalMetaData[e]
+                        )),
                     }
 
                 case TipoSeguimiento.INDIVIDUAL:

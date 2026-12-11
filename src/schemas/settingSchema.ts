@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { TipoMovimientoAnimal, TipoSeguimiento, TipoOrdenie, EstadoSanitarioAnimal, CausaMovimientoAnimal, Razas, CategoriaAnimal } from "@prisma/client";
+import { TipoMovimientoAnimal, TipoSeguimiento, TipoOrdenie, EstadoSanitarioAnimal, CausaMovimientoAnimal, Razas, CategoriaAnimal, TipoRodeo } from "@prisma/client";
 import { AnimalSchema } from "./establishmentSchema"
-import { causasPorMotivo, motivosPorTipo } from "../utils";
+import { causasPorMotivo, EstadoSanitarioPorRodeo, motivosPorTipo } from "../utils";
 
 const transferenciaBaseSchema = z.object({
     tipo: z.enum([TipoMovimientoAnimal.TRANSFERENCIA]),
@@ -88,17 +88,29 @@ const altaAnimalBaseSchema = z.object({
 
 const altaAnimalRodeoSchema = altaAnimalBaseSchema.extend({
     tipoSeguimiento: z.enum([TipoSeguimiento.RODEO, TipoSeguimiento.RODEO_UNICO], "Tipo de seguimiento inválido"),
+    estado: z.enum(EstadoSanitarioAnimal, "El formato del estado no es válido"),
     destino: z.string().uuid("Id de rodeo destino inválido"),
+    tipoRodeo: z.enum(TipoRodeo, "El tipo de rodeo no es válido"),
     razas: z.array(z.object({
         raza: z.enum(Razas, "La raza del animal debe ser un valor válido"),
         cantVacas: z.number("La cantidad de animales es obligatoria").int("La cantidad de animales debe ser un número entero").positive("La cantidad de animales debe ser un número entero positivo")
     })).min(1, { message: "Debe existir al menos una raza" })
 })
+    .superRefine((data, ctx) => {
+        const estadosPermitidos = EstadoSanitarioPorRodeo[data.tipoRodeo];
 
+        if (!estadosPermitidos.includes(data.estado)) {
+            ctx.addIssue({
+                code: "custom",
+                path: ["estado"],
+                message: `El estado ${data.estado} no es válido para el rodeo ${data.tipoRodeo}`,
+            });
+        }
+    });
 
 const altaAnimalIndividualSchema = altaAnimalBaseSchema.extend({
     tipoSeguimiento: z.enum([TipoSeguimiento.INDIVIDUAL], "Tipo de seguimiento inválido"),
-    animales: z.array(AnimalSchema).min(1, { message: "Debe existir al menos un animal", }),
+    animales: z.array(AnimalSchema).min(1, { message: "Debe existir al menos un animal", }).max(1, { message: "No puede ingresar más de 1 animal a la vez" }),
 })
 
 

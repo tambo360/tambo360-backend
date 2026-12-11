@@ -302,6 +302,34 @@ export const causasPorMotivo: Record<MotivoMovimientoAnimalTransferencia, CausaM
     ],
 };
 
+export const EstadoSanitarioPorRodeo: Record<TipoRodeo, EstadoSanitarioAnimal[]> = {
+    [TipoRodeo.ALTA_PRODUCCION]: [
+        EstadoSanitarioAnimal.SANO
+    ],
+    [TipoRodeo.BAJA_PRODUCCION]: [
+        EstadoSanitarioAnimal.SANO
+    ],
+    [TipoRodeo.VACAS_SECAS]: [
+        EstadoSanitarioAnimal.MASTITIS,
+        EstadoSanitarioAnimal.PROBLEMA_PODAL,
+        EstadoSanitarioAnimal.PROBLEMA_UTERINO,
+        EstadoSanitarioAnimal.ENFERMEDAD_GENERAL,
+        EstadoSanitarioAnimal.PREPARTO,
+        EstadoSanitarioAnimal.TRATAMIENTO
+    ],
+    [TipoRodeo.UNICO_ORDENIE]: [
+        EstadoSanitarioAnimal.SANO
+    ],
+    [TipoRodeo.UNICO_SECA]: [
+        EstadoSanitarioAnimal.MASTITIS,
+        EstadoSanitarioAnimal.PROBLEMA_PODAL,
+        EstadoSanitarioAnimal.PROBLEMA_UTERINO,
+        EstadoSanitarioAnimal.ENFERMEDAD_GENERAL,
+        EstadoSanitarioAnimal.PREPARTO,
+        EstadoSanitarioAnimal.TRATAMIENTO
+    ],
+};
+
 
 export const TipoCostoGeneralMetaData: Record<TipoCostoGeneral, { label: string, value: string }> = {
     [TipoCostoGeneral.PERSONAL]: { label: 'Personal', value: TipoCostoGeneral.PERSONAL },
@@ -313,7 +341,6 @@ export const TipoCostoGeneralMetaData: Record<TipoCostoGeneral, { label: string,
     [TipoCostoGeneral.INMUEBLE]: { label: 'Inmueble', value: TipoCostoGeneral.INMUEBLE },
     [TipoCostoGeneral.OTRO]: { label: 'Otro', value: TipoCostoGeneral.OTRO },
 };
-
 
 export const VentaLecheMetaData: Record<VentaLeche, { label: string; value: VentaLeche }> = {
     [VentaLeche.INDUSTRIA]: {

@@ -37,6 +37,14 @@ Respuesta: `data` contiene `conf` y `establecimiento`. Errores: `400`, `401` y `
 **POST** `/api/conf/animal`
 
 El `tipoSeguimiento` debe coincidir con la configuración del establecimiento.
+Los datos de los select y la informacion necesaria se consiguen con el endpoint de "api/conf/animal/alta/form-data"
+
+Se debe respetar la siguiente agrupacion (tipoRodeo / estado):
+- ALTA_PRODUCCION (SANO)
+- BAJA_PRODUCCION (SANO)
+- VACAS_SECAS (MASTITIS, PROBLEMA_PODAL, PROBLEMA_UTERINO, ENFERMEDAD_GENERAL, PREPARTO, TRATAMIENTO)
+- UNICO_ORDENIE (SANO)
+- UNICO_SECA (MASTITIS, PROBLEMA_PODAL, PROBLEMA_UTERINO, ENFERMEDAD_GENERAL, PREPARTO, TRATAMIENTO)
 
 ### RODEO o RODEO_UNICO
 
@@ -45,6 +53,8 @@ El `tipoSeguimiento` debe coincidir con la configuración del establecimiento.
   "tipoSeguimiento": "RODEO",
   "tipo": "INGRESO",
   "motivo": "INGRESO_COMPRA",
+  "estado": "MASTITIS",
+  "tipoRodeo": "VACAS_SECAS",
   "destino": "uuid-rodeo-destino",
   "razas": [
     { "raza": "HOLANDO_ARGENTINO", "cantVacas": 10 },
@@ -246,6 +256,10 @@ No recibe query ni body. Devuelve información para utilizar en el formulario (d
   "razas": {
         "label": "Jersey",
         "value": "JERSEY"
+  }[],
+   "EstadoSanitarios": {
+        "label": "Mastitis",
+        "value": "MASTITIS"
   }[]
 }
 ```
