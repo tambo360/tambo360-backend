@@ -553,7 +553,8 @@ class SettingService {
         const animales = await prisma.animal.findMany({
             where: {
                 ...where,
-                activo: true
+                activo: true,
+                idEstablecimiento: idEstablecimiento
             },
             orderBy: {
                 nombre: params.orden ?? "asc",
